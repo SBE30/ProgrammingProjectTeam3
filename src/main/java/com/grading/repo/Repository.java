@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 import com.grading.fileHandler.CsvFileHandler;
 
-public class Repository<T extends CsvSerializable> implements IRepository {
+public class Repository<T extends CsvSerializable> implements IRepository<T> {
 
     private String filePath;
     private Supplier<T> factory;
@@ -18,40 +18,36 @@ public class Repository<T extends CsvSerializable> implements IRepository {
         this.factory = factory;
     }
 
-
     @Override
-    public void add(CsvSerializable item) {
-        
+    public void add(T item) {
+        fileHandler.append(filePath, item.toCsvRow());
     }
 
     @Override
-    public CsvSerializable getById(String id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getById'");
+    public T getById(String id) {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public ArrayList getAll() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getAll'");
+    public ArrayList<T> getAll() {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public ArrayList getAll(Predicate filter, Comparator orderBy) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getAll'");
+    public ArrayList<T> getAll(Predicate<T> filter, Comparator<T> orderBy) {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
-    public void update(CsvSerializable item) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'update'");
+    public void update(T item) {
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Override
     public void delete(String id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'delete'");
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
+
+  
 }
