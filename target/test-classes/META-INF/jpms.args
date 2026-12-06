@@ -1,0 +1,4 @@
+--patch-module
+com.grading=_
+--add-reads
+com.grading=ALL-UNNAMED

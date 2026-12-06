@@ -22,6 +22,9 @@ public abstract class User {
     @Setter(AccessLevel.NONE)
     protected Role role;
 
+    public User() {
+    }
+
     // Constructor: id is generated automatically, role comes from the child class
     public User(String name, String email, String password, String phone) {
         this.id = UUID.randomUUID();

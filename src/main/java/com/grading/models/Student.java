@@ -13,19 +13,24 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Studnet extends User implements CsvSerializable {
+public class Student extends User implements CsvSerializable {
 
-    private Role role;
     private Department department;
+    @Setter(AccessLevel.NONE)
     private UUID paymentCode;
     private double gpa;
     private int creditHours;
     @Setter(AccessLevel.NONE)
     private ArrayList<StudentSemester> studentSemesters;
 
-    public Studnet(String name, String email, String password, String phone) {
+    public Student() {
+        this.studentSemesters = new ArrayList<>();
+    }
+
+    public Student(String name, String email, String password, String phone, Department department) {
         super(name, email, password, phone);
         this.role = Role.STUDENT;
+        this.department = department;
         this.paymentCode = UUID.randomUUID();
         this.studentSemesters = new ArrayList<>();
     }
@@ -54,7 +59,6 @@ public class Studnet extends User implements CsvSerializable {
         this.phone = row[4];
         this.role = Role.valueOf(row[5]);
         this.department = Department.valueOf(row[6]);
-        this.paymentCode = UUID.fromString(row[7]);
         this.paymentCode = UUID.fromString(row[7]);
         this.gpa = Double.parseDouble(row[8]);
         this.creditHours = Integer.parseInt(row[9]);
