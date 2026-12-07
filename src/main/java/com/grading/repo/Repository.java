@@ -1,53 +1,114 @@
 package com.grading.repo;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import com.grading.exceptions.NotFoundException;
 import com.grading.fileHandler.CsvFileHandler;
 
 public class Repository<T extends CsvSerializable> implements IRepository<T> {
 
-    private String filePath;
-    private Supplier<T> factory;
-    CsvFileHandler fileHandler = new CsvFileHandler();
+    private final String filePath;
+    private final Supplier<T> factory;
+    private final String[] headers;
+    private final CsvFileHandler fileHandler = new CsvFileHandler();
 
     public Repository(Supplier<T> factory, String filePath) {
         this.filePath = filePath;
         this.factory = factory;
+        this.headers = factory.get().getHeaders();
     }
 
     @Override
     public void add(T item) {
+        if (!Files.exists(Path.of(filePath))) {
+            fileHandler.writeAll(filePath, headers, new ArrayList<>());
+        }
         fileHandler.append(filePath, item.toCsvRow());
     }
 
     @Override
     public T getById(String id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        List<String[]> table = fileHandler.readAll(filePath);
+
+        for (String[] row : table) {
+            if (row[0].equals(id)) {
+                T item = factory.get();
+                item.fromCsvRow(row);
+                return item;
+            }
+        }
+        return null;
     }
 
     @Override
-    public ArrayList<T> getAll() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<T> getAll() {
+        List<String[]> table = fileHandler.readAll(filePath);
+        List<T> data = new ArrayList<T>();
+
+        for (String[] row : table) {
+            T item = factory.get();
+            item.fromCsvRow(row);
+            data.add(item);
+        }
+
+        return data;
     }
 
     @Override
-    public ArrayList<T> getAll(Predicate<T> filter, Comparator<T> orderBy) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public List<T> getAll(Predicate<T> filter, Comparator<T> orderBy) {
+        List<T> data = getAll();
+
+        if (filter != null) {
+            data.removeIf(item -> !filter.test(item));
+        }
+        if (orderBy != null) {
+            data.sort(orderBy);
+        }
+        return data;
     }
 
     @Override
-    public void update(T item) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    public void update(T updatedItem) {
+        List<String[]> table = fileHandler.readAll(filePath);
+        boolean found = false;
+
+        for (int i = 0; i < table.size(); i++) {
+            if (table.get(i)[0].equals(updatedItem.getId())) {
+                table.set(i, updatedItem.toCsvRow());
+                found = true;
+                break;
+            }
+        }
+
+        if (found) {
+            fileHandler.writeAll(filePath, headers, table);
+        } else {
+            throw new NotFoundException("This Item was not found");
+        }
     }
 
     @Override
     public void delete(String id) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        List<String[]> table = fileHandler.readAll(filePath);
+        boolean found = false;
+        for (int i = 0; i < table.size(); i++) {
+            if (table.get(i)[0].equals(id)) {
+                table.remove(i);
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            fileHandler.writeAll(filePath, headers, table);
+        } else {
+            throw new NotFoundException("Id " + id + " was not found");
+        }
     }
 
-
-  
 }
