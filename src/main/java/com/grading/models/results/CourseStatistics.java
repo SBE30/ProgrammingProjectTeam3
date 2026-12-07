@@ -1,6 +1,6 @@
 package com.grading.models.results;
 
-import java.util.HashMap;
+import java.util.Map;
 
 import com.grading.models.enums.Grade;
 
@@ -19,6 +19,6 @@ public class CourseStatistics {
     private double passRate;
     private int studentCount;
     // number of students per letter grade (histogram)
-    private HashMap<Grade, Integer> distribution;
+    private Map<Grade, Integer> distribution;
 
 }

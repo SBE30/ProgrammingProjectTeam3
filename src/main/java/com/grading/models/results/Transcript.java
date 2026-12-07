@@ -1,6 +1,6 @@
 package com.grading.models.results;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,6 +14,6 @@ public class Transcript {
     private String studentName;
     private double gpa;
     private int totalCreditHours;
-    private ArrayList<TranscriptLine> lines;
+    private List<TranscriptLine> lines;
 
 }
