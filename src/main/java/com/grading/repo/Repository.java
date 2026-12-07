@@ -18,7 +18,7 @@ public class Repository<T extends CsvSerializable> implements IRepository<T> {
     private final String[] headers;
     private final CsvFileHandler fileHandler = new CsvFileHandler();
 
-    public Repository(Supplier<T> factory, String filePath) {
+    public Repository( String filePath, Supplier<T> factory) {
         this.filePath = filePath;
         this.factory = factory;
         this.headers = factory.get().getHeaders();
