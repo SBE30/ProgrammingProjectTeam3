@@ -2,6 +2,7 @@ package com.grading.models;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import com.grading.models.enums.EnrollmentStatus;
@@ -26,9 +27,10 @@ public class Enrollment implements CsvSerializable {
     private UUID studentId;
     private LocalDate registrationDate;
     private EnrollmentStatus status;
+    private List<Mark> marks;
     @Setter(AccessLevel.NONE)
     private double studentGrade;
-
+    
     public Enrollment() {
     }
 
