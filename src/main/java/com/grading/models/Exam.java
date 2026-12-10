@@ -3,14 +3,14 @@ package com.grading.models;
 import java.util.UUID;
 
 import com.grading.models.enums.AssessmentType;
-import com.grading.repo.CsvSerializable;
+import com.grading.repo.ICsvSerializable;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class Exam extends Assessment implements CsvSerializable {
+public class Exam extends Assessment implements ICsvSerializable {
 
     public Exam() {
     }
@@ -44,6 +44,10 @@ public class Exam extends Assessment implements CsvSerializable {
         this.id = UUID.fromString(row[0]);
         this.courseId = UUID.fromString(row[1]);
         this.maxGrade = Integer.parseInt(row[2]);
+    }
+
+    @Override
+    public void loadRelations() {
     }
 
 }

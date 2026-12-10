@@ -3,15 +3,15 @@ package com.grading.models;
 import java.util.UUID;
 
 import com.grading.models.enums.Role;
-import com.grading.repo.CsvSerializable;
+import com.grading.repo.ICsvSerializable;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class Administrator extends User implements CsvSerializable {
-
+public class Administrator extends User implements ICsvSerializable {
+    
     public Administrator() {
     }
 
@@ -43,6 +43,12 @@ public class Administrator extends User implements CsvSerializable {
         this.password = row[3];
         this.phone = row[4];
         this.role = Role.valueOf(row[5]);
+    }
+
+  
+
+    @Override
+    public void loadRelations() {
     }
 
 }

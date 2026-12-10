@@ -4,7 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 
-public interface IRepository<T extends CsvSerializable> {
+public interface IRepository<T extends ICsvSerializable> {
     public void add(T item);
     public T getById(String id);
     public List<T> getAll();
