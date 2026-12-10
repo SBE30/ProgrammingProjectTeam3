@@ -32,7 +32,7 @@ public class StudentSemester implements ICsvSerializable {
     private int year;
     private Semester semester;
     @Setter(AccessLevel.NONE)
-    private List<Enrollment> enrollments;
+    private List<Enrollment> enrollments = new ArrayList<>();
     private double gpa;
     private int creditHours;
 

@@ -48,13 +48,13 @@ public class Course implements ICsvSerializable {
     private int creditHours;
     private LocalDate withdrawalDeadline;
     @Setter(AccessLevel.NONE)
-    private ArrayList<Project> projects;
+    private ArrayList<Project> projects = new ArrayList<>();
     @Setter(AccessLevel.NONE)
-    private ArrayList<Assignment> assignments;
+    private ArrayList<Assignment> assignments = new ArrayList<>();
     @Setter(AccessLevel.NONE)
-    private ArrayList<Exam> exams;
+    private ArrayList<Exam> exams = new ArrayList<>();
     @Setter(AccessLevel.NONE)
-    private ArrayList<Enrollment> enrollments;
+    private ArrayList<Enrollment> enrollments = new ArrayList<>();
 
     public Course() {
         this.projects = new ArrayList<>();

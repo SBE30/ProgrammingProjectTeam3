@@ -27,7 +27,7 @@ public class Student extends User implements ICsvSerializable {
     private double gpa;
     private int creditHours;
     @Setter(AccessLevel.NONE)
-    private ArrayList<StudentSemester> studentSemesters;
+    private ArrayList<StudentSemester> studentSemesters = new ArrayList<>();
 
     public Student() {
         this.studentSemesters = new ArrayList<>();

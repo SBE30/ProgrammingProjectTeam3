@@ -25,7 +25,7 @@ public class Instructor extends User implements ICsvSerializable {
     private Title title;
     private Department department;
     @Setter(AccessLevel.NONE)
-    private ArrayList<Course> courses;
+    private ArrayList<Course> courses = new ArrayList<>();
 
     public Instructor() {
         this.courses = new ArrayList<>();
