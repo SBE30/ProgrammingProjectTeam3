@@ -49,7 +49,7 @@ public class Repository<T extends ICsvSerializable> implements IRepository<T> {
     @Override
     public List<T> getAll() {
         List<String[]> table = fileHandler.readAll(filePath);
-        List<T> data = new ArrayList<T>();
+        List<T> data = new ArrayList<>();
 
         for (String[] row : table) {
             T item = factory.get();
