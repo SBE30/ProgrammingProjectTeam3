@@ -3,6 +3,7 @@ package com.grading.models;
 import java.util.UUID;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.models.enums.AssessmentType;
 import com.grading.repo.ICsvSerializable;
 import com.grading.repo.IRepository;
 
@@ -20,22 +21,33 @@ public class Mark implements ICsvSerializable {
 
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
+    private final IRepository<Exam> _Exam = RepositoryConfig.exams;
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Assignment> _Assignment = RepositoryConfig.assignments;
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Project> _Project = RepositoryConfig.projects;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
     private UUID id;
     private UUID enrollmentId;
     private Enrollment enrollment;
-    // @TODO
-    // the program doesnot know which type of assissment is that
     private UUID assessmentId;
+    private Assessment assessment;
+    private AssessmentType assessmentType;
 
     private double grade;
 
     public Mark() {
     }
 
-    public Mark(UUID enrollmentId, UUID assessmentId, double grade) {
+    public Mark(UUID enrollmentId, UUID assessmentId, AssessmentType assessmentType, double grade) {
         this.id = UUID.randomUUID();
         this.enrollmentId = enrollmentId;
         this.assessmentId = assessmentId;
+        this.assessmentType = assessmentType;
         this.grade = grade;
     }
 
@@ -65,6 +77,13 @@ public class Mark implements ICsvSerializable {
     @Override
     public void loadRelations() {
         this.enrollment = _Enrollment.getById(this.getEnrollmentId().toString());
+
+        switch (assessmentType) {
+            case ASSIGNMENT -> this.assessment = _Assignment.getById(assessmentId.toString());
+            case EXAM -> this.assessment = _Exam.getById(assessmentId.toString());
+            case PROJECT -> this.assessment = _Project.getById(assessmentId.toString());
+        }
+
     }
 
 }
