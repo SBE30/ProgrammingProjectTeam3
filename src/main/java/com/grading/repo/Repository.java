@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 import com.grading.exceptions.NotFoundException;
 import com.grading.fileHandler.CsvFileHandler;
 
-public class Repository<T extends CsvSerializable> implements IRepository<T> {
+public class Repository<T extends ICsvSerializable> implements IRepository<T> {
 
     private final String filePath;
     private final Supplier<T> factory;

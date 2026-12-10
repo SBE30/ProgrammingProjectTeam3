@@ -3,10 +3,12 @@ package com.grading.models;
 import java.util.ArrayList;
 import java.util.UUID;
 
+import com.grading.config.RepositoryConfig;
 import com.grading.models.enums.Department;
 import com.grading.models.enums.Role;
 import com.grading.models.enums.Title;
-import com.grading.repo.CsvSerializable;
+import com.grading.repo.ICsvSerializable;
+import com.grading.repo.IRepository;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -14,7 +16,11 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Instructor extends User implements CsvSerializable {
+public class Instructor extends User implements ICsvSerializable {
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Course> _Course = RepositoryConfig.courses;
 
     private Title title;
     private Department department;
@@ -58,6 +64,12 @@ public class Instructor extends User implements CsvSerializable {
         this.role = Role.valueOf(row[5]);
         this.title = Title.valueOf(row[6]);
         this.department = Department.valueOf(row[7]);
+    }
+
+    @Override
+    public void loadRelations() {
+        courses.clear();
+        courses.addAll(_Course.getAll(x -> x.getInstructorId() != null && x.getInstructorId().toString().equals(this.getId()), null));
     }
 
 }

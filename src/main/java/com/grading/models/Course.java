@@ -4,7 +4,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import com.grading.repo.CsvSerializable;
+import com.grading.config.RepositoryConfig;
+import com.grading.repo.ICsvSerializable;
+import com.grading.repo.IRepository;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,9 +14,29 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Course implements CsvSerializable {
+public class Course implements ICsvSerializable {
 
     public static final int MAX_GRADE = 100;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Project> _Projects = RepositoryConfig.projects;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Assignment> _Assignments = RepositoryConfig.assignments;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Exam> _Exams = RepositoryConfig.exams;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Enrollment> _Enrollments = RepositoryConfig.enrollments;
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Instructor> _Instructor = RepositoryConfig.instructors;
 
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
@@ -77,6 +99,19 @@ public class Course implements CsvSerializable {
         this.instructorId = row[3].isEmpty() ? null : UUID.fromString(row[3]);
         this.creditHours = Integer.parseInt(row[4]);
         this.withdrawalDeadline = LocalDate.parse(row[5]);
+    }
+
+    @Override
+    public void loadRelations() {
+        projects.clear();
+        projects.addAll(_Projects.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
+        assignments.clear();
+        assignments.addAll(_Assignments.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
+        exams.clear();
+        exams.addAll(_Exams.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
+        enrollments.clear();
+        enrollments.addAll(_Enrollments.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
+        this.instructor = _Instructor.getById(this.instructorId.toString());
     }
 
 }

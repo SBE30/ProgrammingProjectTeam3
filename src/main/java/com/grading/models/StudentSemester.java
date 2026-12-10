@@ -1,10 +1,13 @@
 package com.grading.models;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
+import com.grading.config.RepositoryConfig;
 import com.grading.models.enums.Semester;
-import com.grading.repo.CsvSerializable;
+import com.grading.repo.ICsvSerializable;
+import com.grading.repo.IRepository;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,7 +15,14 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class StudentSemester implements CsvSerializable {
+public class StudentSemester implements ICsvSerializable {
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Enrollment> _Enrollments = RepositoryConfig.enrollments;
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Student> _Student = RepositoryConfig.students;
 
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
@@ -22,7 +32,7 @@ public class StudentSemester implements CsvSerializable {
     private int year;
     private Semester semester;
     @Setter(AccessLevel.NONE)
-    private ArrayList<Enrollment> enrollments;
+    private List<Enrollment> enrollments;
     private double gpa;
     private int creditHours;
 
@@ -37,7 +47,6 @@ public class StudentSemester implements CsvSerializable {
         this.semester = semester;
         this.enrollments = new ArrayList<>();
     }
-
 
     @Override
     public String getId() {
@@ -62,6 +71,14 @@ public class StudentSemester implements CsvSerializable {
         this.semester = Semester.valueOf(row[3]);
         this.gpa = Double.parseDouble(row[4]);
         this.creditHours = Integer.parseInt(row[5]);
+    }
+
+    @Override
+    public void loadRelations() {
+        this.enrollments.clear();
+        this.enrollments.addAll(_Enrollments.getAll(x -> x.getStudentSemesterId().toString().equals(this.getId()), null));
+
+        this.student = _Student.getById(this.studentId.toString());
     }
 
 }

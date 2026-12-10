@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.grading.config.RepositoryConfig;
 import com.grading.models.enums.EnrollmentStatus;
-import com.grading.repo.CsvSerializable;
+import com.grading.repo.ICsvSerializable;
+import com.grading.repo.IRepository;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -14,7 +16,19 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Enrollment implements CsvSerializable {
+public class Enrollment implements ICsvSerializable {
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Course> _Course = RepositoryConfig.courses;
+     @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<StudentSemester> _StudentSemester = RepositoryConfig.semesters;
+     @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Student> _Student = RepositoryConfig.students;
+     @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Mark> _Mark = RepositoryConfig.marks;
 
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
@@ -32,6 +46,7 @@ public class Enrollment implements CsvSerializable {
     private double studentGrade;
     
     public Enrollment() {
+        this.marks = new ArrayList<>();
     }
 
     public Enrollment(UUID studentId, UUID courseId, UUID studentSemesterId) {
@@ -41,6 +56,7 @@ public class Enrollment implements CsvSerializable {
         this.studentSemesterId = studentSemesterId;
         this.registrationDate = LocalDate.now();
         this.status = EnrollmentStatus.ACTIVE;
+        this.marks = new ArrayList<>();
     }
 
     // studentGrade is the sum of this enrollment's mark values
@@ -78,4 +94,13 @@ public class Enrollment implements CsvSerializable {
         this.studentGrade = Double.parseDouble(row[6]);
     }
 
+    @Override
+    public void loadRelations() {
+        this.course = _Course.getById(this.getCourseId().toString());
+        this.student = _Student.getById(this.getStudentId().toString());
+        this.studentSemester = _StudentSemester.getById(this.getStudentSemesterId().toString());
+       
+        marks.clear();
+        marks.addAll(_Mark.getAll(x-> x.getEnrollmentId().toString().equals(this.getId()), null));
+    }
 }

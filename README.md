@@ -19,7 +19,7 @@ student-grading-system/
     │       │   ├── AppConfig.java
     │       │   └── Seeder.java
     │       │
-    │       ├── models/                         # entities, all implement CsvSerializable
+    │       ├── models/                         # entities, all implement ICsvSerializable
     │       │   ├── User.java  Student.java  Instructor.java  Administrator.java
     │       │   ├── Course.java  StudentSemester.java  Enrollment.java  Mark.java
     │       │   ├── Assessment.java  Exam.java  Assignment.java  Project.java
@@ -32,11 +32,11 @@ student-grading-system/
     │       │   └── CreateStudentRequest.java
     │       │
     │       ├── fileHandler/
-    │       │   ├── CsvSerializable.java        # interface
+    │       │   ├── ICsvSerializable.java        # interface
     │       │   └── CsvFileHandler.java
     │       │
     │       ├── repo/
-    │       │   ├── Repository.java             # interface Repository<T extends CsvSerializable>
+    │       │   ├── Repository.java             # interface Repository<T extends ICsvSerializable>
     │       │   └── CsvRepository.java
     │       │
     │       ├── usecase/                        # business layer
@@ -125,3 +125,32 @@ student-grading-system/
 9. Naming: `StudentSemester.GPA` vs `Student.gpa`. `Student` is the only entity without `«@Getter @Setter»` and without an `id`/`@Setter(NONE)` line. The folder sketch says `fileHandeler` (typo).
 10. Types: entities use `uuid` while every method signature uses `String` ids. Pick one (String is simplest for CSV).
 11. `StudentController.withdrawFromCourse(courseId)` takes a courseId, but `IEnrollmentUseCase.withdraw(enrollmentId)` takes an enrollmentId, so the controller must look up the enrollment first. Fine, just be aware.
+
+## Loading relations (`loadRelations()`)
+
+Lists inside a model (for example `Student.studentSemesters`) are **not** saved in the CSV, only the ids are. To fill them, call `loadRelations()` on the object after you get it from a repository. It is never called automatically.
+
+- `ICsvSerializable` declares `loadRelations()`. Every model implements it; models with no lists leave it empty (`Administrator`, `Mark`, `Exam`, `Assignment`, `Project`).
+- All repositories are `public static final` fields in `RepositoryConfig`, so a model reads the repository it needs from there (for example `RepositoryConfig.semesters`).
+- Each call clears the list first, then fills it by matching the id.
+- It loads **one level only**. `student.loadRelations()` fills the semesters, but each semester's `enrollments` stay empty until you call `loadRelations()` on that semester.
+- Only lists are loaded. Single objects such as `Enrollment.course` or `Course.instructor` are not, because loading both directions would loop forever.
+
+| Model | List | Filled from | Matched by |
+|---|---|---|---|
+| `Student` | `studentSemesters` | `RepositoryConfig.semesters` | `StudentSemester.studentId` |
+| `StudentSemester` | `enrollments` | `RepositoryConfig.enrollments` | `Enrollment.studentSemesterId` |
+| `Enrollment` | `marks` | `RepositoryConfig.marks` | `Mark.enrollmentId` |
+| `Course` | `projects`, `assignments`, `exams` | `RepositoryConfig.projects` / `assignments` / `exams` | `courseId` |
+| `Course` | `enrollments` | `RepositoryConfig.enrollments` | `Enrollment.courseId` |
+| `Instructor` | `courses` | `RepositoryConfig.courses` | `Course.instructorId` (skips courses with no instructor) |
+
+Example:
+
+```java
+Student s = RepositoryConfig.students.getById(id);
+s.loadRelations();                       // fills s.getStudentSemesters()
+for (StudentSemester sem : s.getStudentSemesters()) {
+    sem.loadRelations();                 // fills sem.getEnrollments()
+}
+```
