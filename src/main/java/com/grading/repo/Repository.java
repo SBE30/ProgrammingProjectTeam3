@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -18,7 +20,7 @@ public class Repository<T extends ICsvSerializable> implements IRepository<T> {
     private final String[] headers;
     private final CsvFileHandler fileHandler = new CsvFileHandler();
 
-    public Repository( String filePath, Supplier<T> factory) {
+    public Repository(String filePath, Supplier<T> factory) {
         this.filePath = filePath;
         this.factory = factory;
         this.headers = factory.get().getHeaders();
@@ -71,6 +73,17 @@ public class Repository<T extends ICsvSerializable> implements IRepository<T> {
             data.sort(orderBy);
         }
         return data;
+    }
+
+    @Override
+    public <V> List<T> getAllBy(Function<T, V> field, V value) {
+        return getAll(item -> Objects.equals(field.apply(item), value), null);
+    }
+
+    @Override
+    public <V> T getFirstBy(Function<T, V> field, V value) {
+        List<T> result = getAllBy(field, value);
+        return result.isEmpty() ? null : result.get(0);
     }
 
     @Override
