@@ -1,16 +1,18 @@
 package com.grading.usecase.interfaces;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
+import com.grading.dto.Instructor.CreateInstructorRequest;
+import com.grading.dto.Instructor.InstructorFilter;
+import com.grading.dto.Instructor.InstructorOrderBy;
+import com.grading.dto.Instructor.InstructorUpdate;
 import com.grading.models.Instructor;
 
 public interface IInstructorUseCase {
-    public void create(Instructor instructor);
+    public void create(CreateInstructorRequest requestDto);
     public Instructor getById(String id);
     public List<Instructor> getAll();
-    public List<Instructor> getAll(Predicate<Instructor> filter, Comparator<Instructor> orderBy);
-    public void update(Instructor instructor);
+    public List<Instructor> getAll(InstructorFilter filter, InstructorOrderBy orderBy);
+    public void update(String id, InstructorUpdate instructorDto);
     public void delete(String id);
 }
