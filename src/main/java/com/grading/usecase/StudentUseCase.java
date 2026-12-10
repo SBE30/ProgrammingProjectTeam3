@@ -22,17 +22,13 @@ public class StudentUseCase implements IStudentUseCase {
 
     @Override
     public void register(CreateStudentRequest request) {
-        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt(12));
-        Student student = new Student(request.getName(), request.getEmail(), hashedPassword, request.getPhone(), request.getDepartment());
-
-        boolean emailExists = !RepositoryConfig.students
-                .getAll(s -> s.getEmail() != null
-                        && s.getEmail().equalsIgnoreCase(student.getEmail()), null)
-                .isEmpty();
-
-        if (emailExists) {
+        if (_Student.getFirstBy(Student::getEmail, request.getEmail()) != null) {
             throw new IllegalArgumentException("Email already registered");
         }
+
+        String hashedPassword = BCrypt.hashpw(request.getPassword(), BCrypt.gensalt(12));
+        Student student = new Student(request.getName(), request.getEmail(), hashedPassword, request.getPhone(),
+                request.getDepartment());
 
         _Student.add(student);
     }
@@ -55,7 +51,7 @@ public class StudentUseCase implements IStudentUseCase {
     public List<Student> getAll(StudentFilter filter, StudentOrderBy orderBy) {
 
         Comparator<Student> comparator = null;
-        Predicate<Student> predicate = null;
+        Predicate<Student> predicate = s -> true;
 
         if (orderBy != null) {
             if (orderBy.isGpa()) {
@@ -69,22 +65,18 @@ public class StudentUseCase implements IStudentUseCase {
 
         if (filter != null) {
             if (filter.getDepartment() != null) {
-                Predicate<Student> p = s -> s.getDepartment() == filter.getDepartment();
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(s -> s.getDepartment() == filter.getDepartment());
             }
             if (filter.getName() != null && !filter.getName().isBlank()) {
                 String name = filter.getName().toLowerCase();
-                Predicate<Student> p = s -> s.getName() != null && s.getName().toLowerCase().contains(name);
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(s -> s.getName() != null && s.getName().toLowerCase().contains(name));
             }
             if (filter.getPhone() != null && !filter.getPhone().isBlank()) {
-                Predicate<Student> p = s -> filter.getPhone().equals(s.getPhone());
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(s -> filter.getPhone().equals(s.getPhone()));
             }
         }
 
-        List<Student> students = _Student.getAll(predicate, comparator);
-        return students;
+        return _Student.getAll(predicate, comparator);
     }
 
     @Override

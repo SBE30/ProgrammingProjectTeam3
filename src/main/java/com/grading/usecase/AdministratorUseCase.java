@@ -22,12 +22,7 @@ public class AdministratorUseCase implements IAdministratorUseCase {
 
     @Override
     public void create(CreateAdministratorRequest request) {
-        boolean emailExists = !_Administrator
-                .getAll(a -> a.getEmail() != null
-                        && a.getEmail().equalsIgnoreCase(request.getEmail()), null)
-                .isEmpty();
-
-        if (emailExists) {
+        if (_Administrator.getFirstBy(Administrator::getEmail, request.getEmail()) != null) {
             throw new IllegalArgumentException("Email already registered");
         }
 
@@ -56,28 +51,23 @@ public class AdministratorUseCase implements IAdministratorUseCase {
     public List<Administrator> getAll(AdministratorFilter filter, AdministratorOrderBy orderBy) {
 
         Comparator<Administrator> comparator = null;
-        Predicate<Administrator> predicate = null;
+        Predicate<Administrator> predicate = a -> true;
 
-        if (orderBy != null) {
-            if (orderBy.isName()) {
-                comparator = Comparator.comparing(Administrator::getName);
-            }
+        if (orderBy != null && orderBy.isName()) {
+            comparator = Comparator.comparing(Administrator::getName);
         }
 
         if (filter != null) {
             if (filter.getName() != null && !filter.getName().isBlank()) {
                 String name = filter.getName().toLowerCase();
-                Predicate<Administrator> p = a -> a.getName() != null && a.getName().toLowerCase().contains(name);
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(a -> a.getName() != null && a.getName().toLowerCase().contains(name));
             }
             if (filter.getEmail() != null && !filter.getEmail().isBlank()) {
                 String email = filter.getEmail().toLowerCase();
-                Predicate<Administrator> p = a -> a.getEmail() != null && a.getEmail().toLowerCase().contains(email);
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(a -> a.getEmail() != null && a.getEmail().toLowerCase().contains(email));
             }
             if (filter.getPhone() != null && !filter.getPhone().isBlank()) {
-                Predicate<Administrator> p = a -> filter.getPhone().equals(a.getPhone());
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(a -> filter.getPhone().equals(a.getPhone()));
             }
         }
 

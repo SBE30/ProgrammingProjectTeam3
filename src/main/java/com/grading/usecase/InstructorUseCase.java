@@ -22,12 +22,7 @@ public class InstructorUseCase implements IInstructorUseCase {
 
     @Override
     public void create(CreateInstructorRequest request) {
-        boolean emailExists = !_Instructor
-                .getAll(i -> i.getEmail() != null
-                        && i.getEmail().equalsIgnoreCase(request.getEmail()), null)
-                .isEmpty();
-
-        if (emailExists) {
+        if (_Instructor.getFirstBy(Instructor::getEmail, request.getEmail()) != null) {
             throw new IllegalArgumentException("Email already registered");
         }
 
@@ -56,41 +51,33 @@ public class InstructorUseCase implements IInstructorUseCase {
     public List<Instructor> getAll(InstructorFilter filter, InstructorOrderBy orderBy) {
 
         Comparator<Instructor> comparator = null;
-        Predicate<Instructor> predicate = null;
+        Predicate<Instructor> predicate = i -> true;
 
-        if (orderBy != null) {
-            if (orderBy.isName()) {
-                comparator = Comparator.comparing(Instructor::getName);
-            }
+        if (orderBy != null && orderBy.isName()) {
+            comparator = Comparator.comparing(Instructor::getName);
         }
 
         if (filter != null) {
             if (filter.getName() != null && !filter.getName().isBlank()) {
                 String name = filter.getName().toLowerCase();
-                Predicate<Instructor> p = i -> i.getName() != null && i.getName().toLowerCase().contains(name);
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(i -> i.getName() != null && i.getName().toLowerCase().contains(name));
             }
             if (filter.getEmail() != null && !filter.getEmail().isBlank()) {
                 String email = filter.getEmail().toLowerCase();
-                Predicate<Instructor> p = i -> i.getEmail() != null && i.getEmail().toLowerCase().contains(email);
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(i -> i.getEmail() != null && i.getEmail().toLowerCase().contains(email));
             }
             if (filter.getPhone() != null && !filter.getPhone().isBlank()) {
-                Predicate<Instructor> p = i -> filter.getPhone().equals(i.getPhone());
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(i -> filter.getPhone().equals(i.getPhone()));
             }
             if (filter.getTitle() != null) {
-                Predicate<Instructor> p = i -> i.getTitle() == filter.getTitle();
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(i -> i.getTitle() == filter.getTitle());
             }
             if (filter.getDepartment() != null) {
-                Predicate<Instructor> p = i -> i.getDepartment() == filter.getDepartment();
-                predicate = (predicate == null) ? p : predicate.and(p);
+                predicate = predicate.and(i -> i.getDepartment() == filter.getDepartment());
             }
         }
 
-        List<Instructor> instructors = _Instructor.getAll(predicate, comparator);
-        return instructors;
+        return _Instructor.getAll(predicate, comparator);
     }
 
     @Override
