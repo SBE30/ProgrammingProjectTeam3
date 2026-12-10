@@ -5,9 +5,11 @@ import com.grading.models.enums.Title;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 
 // input data for creating an instructor: InstructorUseCase maps it to an Instructor
 @Getter
+@Setter
 @AllArgsConstructor
 public class CreateInstructorRequest {
 
