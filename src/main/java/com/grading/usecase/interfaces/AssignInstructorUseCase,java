@@ -1,0 +1,33 @@
+interface IAssignInstructorUseCase {
+    void assignInstructorToCourse(String instructorId, String courseId);
+    void unassignInstructorFromCourse(String instructorId, String courseId);
+
+}
+class AssignInstructorUseCase implements IAssignInstructorUseCase {
+    private Repository<Course> courseRepository;
+    private Repository<Instructor> instructorRepository;
+
+    public AssignInstructorUseCase(Repository<Course> courseRepository, Repository<Instructor> instructorRepository) {
+        this.courseRepository = courseRepository;
+        this.instructorRepository = instructorRepository;
+    }
+
+    @Override
+    public void assignInstructorToCourse(String instructorId, String courseId) {
+        Course course = courseRepository.getById(courseId);
+        Instructor instructor = instructorRepository.getById(instructorId);
+        if (course != null && instructor != null) {
+            course.setInstructor(instructor);
+            courseRepository.update(course);
+        }
+    }
+
+    @Override
+    public void unassignInstructorFromCourse(String instructorId, String courseId) {
+        Course course = courseRepository.getById(courseId);
+        if (course != null && course.getInstructor() != null && course.getInstructor().getId().equals(instructorId)) {
+            course.setInstructor(null);
+            courseRepository.update(course);
+        }
+    }
+}
