@@ -9,10 +9,10 @@ import com.grading.dto.Student.StudentUpdate;
 import com.grading.models.Student;
 
 public interface IStudentUseCase {
-    public void register(CreateStudentRequest requestDto);
+    public Student register(CreateStudentRequest requestDto);
     public Student getById(String id);
     public List<Student> getAll();
     public List<Student> getAll(StudentFilter filter, StudentOrderBy orderBy);
-    public void update(String id,StudentUpdate studentDto);
+    public Student update(String id,StudentUpdate studentDto);
     public void delete(String id);
 }
