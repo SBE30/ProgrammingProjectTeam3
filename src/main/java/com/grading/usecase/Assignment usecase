@@ -1,0 +1,73 @@
+
+
+public class AssignmentUseCase implements IAssignmentUseCase {   
+
+    
+    private final IRepository<Assignment> assignmentRepo = RepositoryConfig.assignments;
+
+    @Override
+    public void create(Assignment assignment) {
+        if (assignment == null) {                                             
+            throw new IllegalArgumentException("Assignment cannot be null");  
+        }
+        assignmentRepo.create(assignment);                                   
+    }
+
+    @Override
+    public Assignment getById(String id) {
+        Assignment assignment = assignmentRepo.getById(id);       
+        if (assignment == null) {                                 
+            throw new NotFoundException("Assignment", id);        
+        }
+        return assignment;                                        
+    }
+
+    @Override
+    public List<Assignment> getAll(String courseId) {
+        return getAll(courseId, null, null);     
+    }
+
+    @Override
+    public List<Assignment> getAll(String courseId, AssignmentFilter filter, AssignmentOrderBy orderBy) {
+        if (courseId == null || courseId.isBlank()) {                         
+            throw new IllegalArgumentException("courseId is required");
+        }
+
+        // condition 1: the assignment must belong to this course
+        Predicate<Assignment> predicate = a -> courseId.equals(a.getCourseId());
+
+        // condition 2 (optional): title contains the search text
+        if (filter != null && filter.getTitle() != null && !filter.getTitle().isBlank()) {
+            String text = filter.getTitle().toLowerCase();                    
+            predicate = predicate.and(a -> a.getTitle() != null               
+                    && a.getTitle().toLowerCase().contains(text));           
+        }
+
+        Comparator<Assignment> comparator = null;                             
+        if (orderBy != null && orderBy.isTitle()) {                           
+            comparator = Comparator.comparing(Assignment::getTitle,           
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));     
+        }
+
+        return assignmentRepo.getAll(predicate, comparator);                  
+    }
+
+    @Override
+    public void update(Assignment assignment) {
+        if (assignment == null) {
+            throw new IllegalArgumentException("Assignment cannot be null");
+        }
+        if (assignmentRepo.getById(assignment.getId()) == null) {             
+            throw new NotFoundException("Assignment", assignment.getId());
+        }
+        assignmentRepo.update(assignment);                                    
+    }
+
+    @Override
+    public void delete(String id) {
+        if (assignmentRepo.getById(id) == null) {                          
+            throw new NotFoundException("Assignment", id);
+        }
+        assignmentRepo.delete(id);                                            
+    
+}

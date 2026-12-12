@@ -1,0 +1,10 @@
+import java.util.List;
+
+public interface IAssignmentUseCase {
+    void create(Assignment assignment);
+    Assignment getById(String id);
+    List<Assignment> getAll(String courseId);
+    List<Assignment> getAll(String courseId, AssignmentFilter filter, AssignmentOrderBy orderBy);
+    void update(Assignment assignment);
+    void delete(String id);
+}
