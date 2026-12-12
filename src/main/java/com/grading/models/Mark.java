@@ -58,12 +58,12 @@ public class Mark implements ICsvSerializable {
 
     @Override
     public String[] getHeaders() {
-        return new String[]{"id", "enrollmentId", "assessmentId", "grade"};
+        return new String[]{"id", "enrollmentId", "assessmentId", "assessmentType", "grade"};
     }
 
     @Override
     public String[] toCsvRow() {
-        return new String[]{id.toString(), enrollmentId.toString(), assessmentId.toString(), String.valueOf(grade)};
+        return new String[]{id.toString(), enrollmentId.toString(), assessmentId.toString(), assessmentType.toString(), String.valueOf(grade)};
     }
 
     @Override
@@ -71,7 +71,8 @@ public class Mark implements ICsvSerializable {
         this.id = UUID.fromString(row[0]);
         this.enrollmentId = UUID.fromString(row[1]);
         this.assessmentId = UUID.fromString(row[2]);
-        this.grade = Double.parseDouble(row[3]);
+        this.assessmentType = AssessmentType.valueOf(row[3]);
+        this.grade = Double.parseDouble(row[4]);
     }
 
     @Override
