@@ -10,7 +10,6 @@ import com.grading.config.RepositoryConfig;
 import com.grading.dto.StudentSemester.CreateStudentSemesterRequest;
 import com.grading.dto.StudentSemester.StudentSemesterFilter;
 import com.grading.dto.StudentSemester.StudentSemesterOrderBy;
-import com.grading.dto.StudentSemester.StudentSemesterUpdate;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Student;
 import com.grading.models.StudentSemester;
@@ -92,24 +91,6 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
         }
 
         return _StudentSemester.getAll(predicate, comparator);
-    }
-
-    @Override
-    public StudentSemester update(String id, StudentSemesterUpdate studentSemesterDto) {
-        StudentSemester studentSemester = _StudentSemester.getById(id);
-        if (studentSemester == null) {
-            throw new NotFoundException("StudentSemester", id);
-        }
-
-        if (studentSemesterDto.getYear() != null) {
-            studentSemester.setYear(studentSemesterDto.getYear());
-        }
-        if (studentSemesterDto.getSemester() != null) {
-            studentSemester.setSemester(studentSemesterDto.getSemester());
-        }
-
-        _StudentSemester.update(studentSemester);
-        return studentSemester;
     }
 
     @Override
