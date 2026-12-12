@@ -107,12 +107,6 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
         if (studentSemesterDto.getSemester() != null) {
             studentSemester.setSemester(studentSemesterDto.getSemester());
         }
-        if (studentSemesterDto.getGpa() != null) {
-            studentSemester.setGpa(studentSemesterDto.getGpa());
-        }
-        if (studentSemesterDto.getCreditHours() != null) {
-            studentSemester.setCreditHours(studentSemesterDto.getCreditHours());
-        }
 
         _StudentSemester.update(studentSemester);
         return studentSemester;

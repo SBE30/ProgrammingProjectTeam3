@@ -12,6 +12,4 @@ import lombok.Setter;
 public class StudentSemesterUpdate {
     private Integer year;
     private Semester semester;
-    private Double gpa;
-    private Integer creditHours;
 }
