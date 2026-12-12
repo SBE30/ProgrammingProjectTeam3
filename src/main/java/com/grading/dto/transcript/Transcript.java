@@ -1,6 +1,8 @@
-package com.grading.models.results;
+package com.grading.dto.transcript;
 
 import java.util.List;
+
+import com.grading.dto.transcriptLine.TranscriptLine;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
