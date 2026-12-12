@@ -13,7 +13,7 @@ public interface IEnrollmentUseCase {
     public Enrollment getById(String id);
     public List<Enrollment> getAll();
     public List<Enrollment> getAll(EnrollmentFilter filter, EnrollmentOrderBy orderBy);
-    public void update(String id, EnrollmentUpdate enrollmentDto);
+    public Enrollment update(String id, EnrollmentUpdate enrollmentDto);
     public void delete(String id);
     public void withdraw(String enrollmentId);
 }

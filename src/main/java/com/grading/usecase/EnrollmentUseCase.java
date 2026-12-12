@@ -51,7 +51,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
             throw new IllegalArgumentException("Student already registered in this course");
         }
 
-        // find the student's current semester, create it if it does not exist
+        // find the student's current semester; throw if it does not exist
         LocalDate today = LocalDate.now();
         int year = today.getYear();
         Semester semester = currentSemester(today);
@@ -62,13 +62,10 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
                         && x.getSemester() == semester,
                 null);
 
-        StudentSemester studentSemester;
         if (semesters.isEmpty()) {
-            studentSemester = new StudentSemester(UUID.fromString(studentId), year, semester);
-            _StudentSemester.add(studentSemester);
-        } else {
-            studentSemester = semesters.get(0);
+            throw new NotFoundException("StudentSemester for student " + studentId + " in " + semester + " " + year + " not found");
         }
+        StudentSemester studentSemester = semesters.get(0);
 
         Enrollment enrollment = new Enrollment(UUID.fromString(studentId), UUID.fromString(courseId),
                 UUID.fromString(studentSemester.getId()));
@@ -126,7 +123,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
     }
 
     @Override
-    public void update(String id, EnrollmentUpdate enrollmentDto) {
+    public Enrollment update(String id, EnrollmentUpdate enrollmentDto) {
         Enrollment enrollment = _Enrollment.getById(id);
         if (enrollment == null) {
             throw new NotFoundException("Enrollment", id);
@@ -137,6 +134,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
         }
 
         _Enrollment.update(enrollment);
+        return enrollment;
     }
 
     @Override

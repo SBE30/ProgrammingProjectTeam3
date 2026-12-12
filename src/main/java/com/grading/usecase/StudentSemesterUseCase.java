@@ -22,7 +22,7 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
     private final IRepository<Student> _Student = RepositoryConfig.students;
 
     @Override
-    public void register(CreateStudentSemesterRequest request) {
+    public StudentSemester create(CreateStudentSemesterRequest request) {
         String studentId = request.getStudentId();
 
         if (_Student.getById(studentId) == null) {
@@ -43,6 +43,7 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
                 request.getSemester());
 
         _StudentSemester.add(studentSemester);
+        return studentSemester;
     }
 
     @Override
@@ -91,7 +92,7 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
     }
 
     @Override
-    public void update(String id, StudentSemesterUpdate studentSemesterDto) {
+    public StudentSemester update(String id, StudentSemesterUpdate studentSemesterDto) {
         StudentSemester studentSemester = _StudentSemester.getById(id);
         if (studentSemester == null) {
             throw new NotFoundException("StudentSemester", id);
@@ -111,6 +112,7 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
         }
 
         _StudentSemester.update(studentSemester);
+        return studentSemester;
     }
 
     @Override

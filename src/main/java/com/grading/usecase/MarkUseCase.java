@@ -31,7 +31,7 @@ public class MarkUseCase implements IMarkUseCase {
     private final IRepository<Project> _Project = RepositoryConfig.projects;
 
     @Override
-    public void register(CreateMarkRequest request) {
+    public Mark create(CreateMarkRequest request) {
         String enrollmentId = request.getEnrollmentId();
         String assessmentId = request.getAssessmentId();
 
@@ -63,6 +63,7 @@ public class MarkUseCase implements IMarkUseCase {
 
         _Mark.add(mark);
         recalculateEnrollmentGrade(enrollmentId);
+        return mark;
     }
 
     @Override
@@ -108,7 +109,7 @@ public class MarkUseCase implements IMarkUseCase {
     }
 
     @Override
-    public void update(String id, MarkUpdate markDto) {
+    public Mark update(String id, MarkUpdate markDto) {
         Mark mark = _Mark.getById(id);
         if (mark == null) {
             throw new NotFoundException("Mark", id);
@@ -125,6 +126,7 @@ public class MarkUseCase implements IMarkUseCase {
 
         _Mark.update(mark);
         recalculateEnrollmentGrade(mark.getEnrollmentId().toString());
+        return mark;
     }
 
     @Override

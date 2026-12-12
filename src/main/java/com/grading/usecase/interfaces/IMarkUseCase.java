@@ -9,10 +9,10 @@ import com.grading.dto.Mark.MarkUpdate;
 import com.grading.models.Mark;
 
 public interface IMarkUseCase {
-    public void register(CreateMarkRequest requestDto);
+    public Mark create(CreateMarkRequest requestDto);
     public Mark getById(String id);
     public List<Mark> getAll(String enrollmentId);
     public List<Mark> getAll(String enrollmentId, MarkFilter filter, MarkOrderBy orderBy);
-    public void update(String id, MarkUpdate markDto);
+    public Mark update(String id, MarkUpdate markDto);
     public void delete(String id);
 }
