@@ -35,10 +35,10 @@ public class MarkController {
 
     public Mark create(CreateMarkRequest request) {
         try {
-            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.INSTRUCTOR) {
+            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.INSTRUCTOR
+                    || !instructorTeachesEnrollmentCourse(request.getEnrollmentId())) {
                 throw new UnauthorizedException("user is not authorized");
             }
-            ensureInstructorOwnsEnrollmentCourse(request.getEnrollmentId());
 
             Mark mark = _MarkUseCase.create(request);
             return mark;
@@ -49,11 +49,15 @@ public class MarkController {
 
     public Mark getById(String id) {
         try {
-            if (_Session.isLoggedIn() == false) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR)) {
                 throw new UnauthorizedException("user is not authorized");
             }
             Mark mark = _MarkUseCase.getById(id);
-            authorizeReadForEnrollment(mark.getEnrollmentId().toString());
+            if (_Session.getRole() == Role.INSTRUCTOR
+                    && !instructorTeachesEnrollmentCourse(mark.getEnrollmentId().toString())) {
+                throw new UnauthorizedException("user is not authorized");
+            }
             return mark;
         } catch (Exception e) {
             throw e;
@@ -62,10 +66,12 @@ public class MarkController {
 
     public List<Mark> getAll(String enrollmentId) {
         try {
-            if (_Session.isLoggedIn() == false) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR
+                            && !(_Session.getRole() == Role.INSTRUCTOR
+                                    && instructorTeachesEnrollmentCourse(enrollmentId)))) {
                 throw new UnauthorizedException("user is not authorized");
             }
-            authorizeReadForEnrollment(enrollmentId);
             List<Mark> marks = _MarkUseCase.getAll(enrollmentId);
             return marks;
         } catch (Exception e) {
@@ -75,10 +81,12 @@ public class MarkController {
 
     public List<Mark> getAll(String enrollmentId, MarkFilter filter, MarkOrderBy orderBy) {
         try {
-            if (_Session.isLoggedIn() == false) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR
+                            && !(_Session.getRole() == Role.INSTRUCTOR
+                                    && instructorTeachesEnrollmentCourse(enrollmentId)))) {
                 throw new UnauthorizedException("user is not authorized");
             }
-            authorizeReadForEnrollment(enrollmentId);
             List<Mark> marks = _MarkUseCase.getAll(enrollmentId, filter, orderBy);
             return marks;
         } catch (Exception e) {
@@ -92,7 +100,9 @@ public class MarkController {
                 throw new UnauthorizedException("user is not authorized");
             }
             Mark mark = _MarkUseCase.getById(id);
-            ensureInstructorOwnsEnrollmentCourse(mark.getEnrollmentId().toString());
+            if (!instructorTeachesEnrollmentCourse(mark.getEnrollmentId().toString())) {
+                throw new UnauthorizedException("user is not authorized");
+            }
 
             Mark updatedMark = _MarkUseCase.update(id, markDto);
             return updatedMark;
@@ -103,8 +113,15 @@ public class MarkController {
 
     public void delete(String id) {
         try {
-            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR)) {
                 throw new UnauthorizedException("user is not authorized");
+            }
+            if (_Session.getRole() == Role.INSTRUCTOR) {
+                Mark mark = _MarkUseCase.getById(id);
+                if (!instructorTeachesEnrollmentCourse(mark.getEnrollmentId().toString())) {
+                    throw new UnauthorizedException("user is not authorized");
+                }
             }
             _MarkUseCase.delete(id);
         } catch (Exception e) {
@@ -112,30 +129,11 @@ public class MarkController {
         }
     }
 
-    private void ensureInstructorOwnsEnrollmentCourse(String enrollmentId) {
+    // true if the session instructor teaches the course of this enrollment
+    private boolean instructorTeachesEnrollmentCourse(String enrollmentId) {
         Enrollment enrollment = _EnrollmentUseCase.getById(enrollmentId);
         Course course = _CourseUseCase.getById(enrollment.getCourseId().toString());
-        if (course.getInstructorId() == null
-                || !course.getInstructorId().toString().equals(_Session.getUserId())) {
-            throw new UnauthorizedException("user is not authorized");
-        }
-    }
-
-    private void authorizeReadForEnrollment(String enrollmentId) {
-        if (_Session.getRole() == Role.ADMINISTRATOR) {
-            return;
-        }
-        if (_Session.getRole() == Role.INSTRUCTOR) {
-            ensureInstructorOwnsEnrollmentCourse(enrollmentId);
-            return;
-        }
-        if (_Session.getRole() == Role.STUDENT) {
-            Enrollment enrollment = _EnrollmentUseCase.getById(enrollmentId);
-            if (!enrollment.getStudentId().toString().equals(_Session.getUserId())) {
-                throw new UnauthorizedException("user is not authorized");
-            }
-            return;
-        }
-        throw new UnauthorizedException("user is not authorized");
+        return course.getInstructorId() != null
+                && course.getInstructorId().toString().equals(_Session.getUserId());
     }
 }

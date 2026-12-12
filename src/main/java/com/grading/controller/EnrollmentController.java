@@ -24,14 +24,9 @@ public class EnrollmentController {
 
     public Enrollment register(String studentId, String courseId) {
         try {
-            if (_Session.isLoggedIn() == false) {
-                throw new UnauthorizedException("user is not authorized");
-            }
-            if (_Session.getRole() == Role.STUDENT) {
-                if (studentId == null || !studentId.equals(_Session.getUserId())) {
-                    throw new UnauthorizedException("user is not authorized");
-                }
-            } else if (_Session.getRole() != Role.ADMINISTRATOR) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR
+                            && !(_Session.getRole() == Role.STUDENT && _Session.getUserId().equals(studentId)))) {
                 throw new UnauthorizedException("user is not authorized");
             }
 
@@ -44,15 +39,14 @@ public class EnrollmentController {
 
     public void withdraw(String enrollmentId) {
         try {
-            if (_Session.isLoggedIn() == false) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.STUDENT)) {
                 throw new UnauthorizedException("user is not authorized");
             }
-            if (_Session.getRole() == Role.STUDENT) {
-                Enrollment enrollment = _EnrollmentUseCase.getById(enrollmentId);
-                if (!enrollment.getStudentId().toString().equals(_Session.getUserId())) {
-                    throw new UnauthorizedException("user is not authorized");
-                }
-            } else if (_Session.getRole() != Role.ADMINISTRATOR) {
+            // a student can withdraw only his own enrollment
+            Enrollment enrollment = _EnrollmentUseCase.getById(enrollmentId);
+            if (_Session.getRole() == Role.STUDENT
+                    && !enrollment.getStudentId().toString().equals(_Session.getUserId())) {
                 throw new UnauthorizedException("user is not authorized");
             }
 
@@ -67,12 +61,10 @@ public class EnrollmentController {
             if (_Session.isLoggedIn() == false) {
                 throw new UnauthorizedException("user is not authorized");
             }
+            // a student can read only his own enrollment
             Enrollment enrollment = _EnrollmentUseCase.getById(id);
-            if (_Session.getRole() == Role.STUDENT) {
-                if (!enrollment.getStudentId().toString().equals(_Session.getUserId())) {
-                    throw new UnauthorizedException("user is not authorized");
-                }
-            } else if (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR) {
+            if (_Session.getRole() == Role.STUDENT
+                    && !enrollment.getStudentId().toString().equals(_Session.getUserId())) {
                 throw new UnauthorizedException("user is not authorized");
             }
             return enrollment;
@@ -96,14 +88,10 @@ public class EnrollmentController {
 
     public List<Enrollment> getAll(EnrollmentFilter filter, EnrollmentOrderBy orderBy) {
         try {
-            if (_Session.isLoggedIn() == false) {
-                throw new UnauthorizedException("user is not authorized");
-            }
-            if (_Session.getRole() == Role.STUDENT) {
-                if (filter == null || !_Session.getUserId().equals(filter.getStudentId())) {
-                    throw new UnauthorizedException("user is not authorized");
-                }
-            } else if (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR) {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR
+                            && !(_Session.getRole() == Role.STUDENT && filter != null
+                                    && _Session.getUserId().equals(filter.getStudentId())))) {
                 throw new UnauthorizedException("user is not authorized");
             }
             List<Enrollment> enrollments = _EnrollmentUseCase.getAll(filter, orderBy);
