@@ -1,0 +1,70 @@
+
+
+public class ExamUseCase implements IExamUseCase {
+
+    private final IRepository<Exam> examRepo = RepositoryConfig.exams;
+
+    @Override
+    public void create(Exam exam) {
+        if (exam == null) {
+            throw new IllegalArgumentException("Exam cannot be null");
+        }
+        examRepo.create(exam);
+    }
+
+    @Override
+    public Exam getById(String id) {
+        Exam exam = examRepo.getById(id);
+        if (exam == null) {
+            throw new NotFoundException("Exam", id);
+        }
+        return exam;
+    }
+
+    @Override
+    public List<Exam> getAll(String courseId) {
+        return getAll(courseId, null, null);
+    }
+
+    @Override
+    public List<Exam> getAll(String courseId, ExamFilter filter, ExamOrderBy orderBy) {
+        if (courseId == null || courseId.isBlank()) {
+            throw new IllegalArgumentException("courseId is required");
+        }
+
+        Predicate<Exam> predicate = e -> courseId.equals(e.getCourseId());
+
+        if (filter != null && filter.getTitle() != null && !filter.getTitle().isBlank()) {
+            String text = filter.getTitle().toLowerCase();
+            predicate = predicate.and(e -> e.getTitle() != null
+                    && e.getTitle().toLowerCase().contains(text));
+        }
+
+        Comparator<Exam> comparator = null;
+        if (orderBy != null && orderBy.isTitle()) {
+            comparator = Comparator.comparing(Exam::getTitle,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        }
+
+        return examRepo.getAll(predicate, comparator);
+    }
+
+    @Override
+    public void update(Exam exam) {
+        if (exam == null) {
+            throw new IllegalArgumentException("Exam cannot be null");
+        }
+        if (examRepo.getById(exam.getId()) == null) {
+            throw new NotFoundException("Exam", exam.getId());
+        }
+        examRepo.update(exam);
+    }
+
+    @Override
+    public void delete(String id) {
+        if (examRepo.getById(id) == null) {
+            throw new NotFoundException("Exam", id);
+        }
+        examRepo.delete(id);
+    }
+}
