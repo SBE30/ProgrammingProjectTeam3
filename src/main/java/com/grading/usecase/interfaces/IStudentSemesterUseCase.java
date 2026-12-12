@@ -1,16 +1,16 @@
 package com.grading.usecase.interfaces;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
+import com.grading.dto.StudentSemester.CreateStudentSemesterRequest;
+import com.grading.dto.StudentSemester.StudentSemesterFilter;
+import com.grading.dto.StudentSemester.StudentSemesterOrderBy;
 import com.grading.models.StudentSemester;
 
 public interface IStudentSemesterUseCase {
-    public void create(StudentSemester studentSemester);
+    public StudentSemester create(CreateStudentSemesterRequest requestDto);
     public StudentSemester getById(String id);
     public List<StudentSemester> getAll();
-    public List<StudentSemester> getAll(Predicate<StudentSemester> filter, Comparator<StudentSemester> orderBy);
-    public void update(StudentSemester studentSemester);
+    public List<StudentSemester> getAll(StudentSemesterFilter filter, StudentSemesterOrderBy orderBy);
     public void delete(String id);
 }
