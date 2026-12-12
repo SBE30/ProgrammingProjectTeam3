@@ -10,6 +10,5 @@ import lombok.Getter;
 @AllArgsConstructor
 public class CreateStudentSemesterRequest {
     private String studentId;
-    private int year;
     private Semester semester;
 }

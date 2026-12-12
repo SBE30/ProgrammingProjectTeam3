@@ -1,5 +1,6 @@
 package com.grading.usecase;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -29,17 +30,19 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
             throw new NotFoundException("Student", studentId);
         }
 
+        int year = LocalDate.now().getYear();
+
         // duplicate: same student, same year, same semester
         List<StudentSemester> existing = _StudentSemester.getAll(
                 x -> x.getStudentId().toString().equals(studentId)
-                        && x.getYear() == request.getYear()
+                        && x.getYear() == year
                         && x.getSemester() == request.getSemester(),
                 null);
         if (!existing.isEmpty()) {
             throw new IllegalArgumentException("Semester already registered for this student");
         }
 
-        StudentSemester studentSemester = new StudentSemester(UUID.fromString(studentId), request.getYear(),
+        StudentSemester studentSemester = new StudentSemester(UUID.fromString(studentId), year,
                 request.getSemester());
 
         _StudentSemester.add(studentSemester);
