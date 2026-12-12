@@ -1,4 +1,4 @@
-package com.grading.models.results;
+package com.grading.dto.transcriptLine;
 
 import com.grading.models.enums.Grade;
 
