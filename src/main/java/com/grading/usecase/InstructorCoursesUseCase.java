@@ -1,4 +1,3 @@
-
 package com.grading.usecase;
 
 import java.util.ArrayList;
@@ -13,6 +12,7 @@ import com.grading.models.Course;
 import com.grading.models.Enrollment;
 import com.grading.models.Instructor;
 import com.grading.models.Student;
+import com.grading.models.enums.EnrollmentStatus;
 import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.IInstructorCoursesUseCase;
 
@@ -50,11 +50,10 @@ public class InstructorCoursesUseCase implements IInstructorCoursesUseCase {
             throw new NotFoundException("Course", courseId);
         }
 
+        // only ACTIVE enrollments, WITHDRAWN students are excluded
         Predicate<Enrollment> predicate = e ->
-                Objects.equals(
-                        String.valueOf(e.getCourseId()),
-                        courseId
-                );
+                Objects.equals(String.valueOf(e.getCourseId()), courseId)
+                && e.getStatus() == EnrollmentStatus.ACTIVE;
 
         List<Enrollment> enrollments =
                 _Enrollment.getAll(predicate, null);
