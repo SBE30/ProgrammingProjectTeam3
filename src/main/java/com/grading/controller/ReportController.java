@@ -1,99 +1,116 @@
 package com.grading.controller;
 
-import com.grading.models.enums.*;
-import com.grading.exceptions.*;
-import com.grading.security.*;
-import com.grading.usecase.interfaces.*;
-import com.grading.dto.courseStatistics.*;
-import com.grading.models.*;
-import com.grading.dto.transcript.*;
-
 import java.util.List;
-import java.util.function.Supplier;
+
+import com.grading.dto.courseStatistics.CourseStatistics;
+import com.grading.dto.transcript.Transcript;
+import com.grading.exceptions.UnauthorizedException;
+import com.grading.models.Enrollment;
+import com.grading.models.Student;
+import com.grading.models.enums.Role;
+import com.grading.security.Session;
+import com.grading.usecase.interfaces.IAtRiskStudentsUseCase;
+import com.grading.usecase.interfaces.ICourseStatisticsUseCase;
+import com.grading.usecase.interfaces.ITopStudentsUseCase;
+import com.grading.usecase.interfaces.ITranscriptUseCase;
 
 public class ReportController {
 
-    private final ICourseStatisticsUseCase courseStatisticsUseCase;
-    private final ITopStudentsUseCase topStudentsUseCase;
-    private final IAtRiskStudentsUseCase atRiskStudentsUseCase;
-    private final ITranscriptUseCase transcriptUseCase;
-    private final Session session;
+    private final ICourseStatisticsUseCase _CourseStatisticsUseCase;
+    private final ITopStudentsUseCase _TopStudentsUseCase;
+    private final IAtRiskStudentsUseCase _AtRiskStudentsUseCase;
+    private final ITranscriptUseCase _TranscriptUseCase;
+    private final Session _Session;
 
     public ReportController(ICourseStatisticsUseCase courseStatisticsUseCase,
-                            ITopStudentsUseCase topStudentsUseCase,
-                            IAtRiskStudentsUseCase atRiskStudentsUseCase,
-                            ITranscriptUseCase transcriptUseCase,
-                            Session session) {
-        this.courseStatisticsUseCase = courseStatisticsUseCase;
-        this.topStudentsUseCase = topStudentsUseCase;
-        this.atRiskStudentsUseCase = atRiskStudentsUseCase;
-        this.transcriptUseCase = transcriptUseCase;
-        this.session = session;
+            ITopStudentsUseCase topStudentsUseCase,
+            IAtRiskStudentsUseCase atRiskStudentsUseCase,
+            ITranscriptUseCase transcriptUseCase,
+            Session session) {
+        this._CourseStatisticsUseCase = courseStatisticsUseCase;
+        this._TopStudentsUseCase = topStudentsUseCase;
+        this._AtRiskStudentsUseCase = atRiskStudentsUseCase;
+        this._TranscriptUseCase = transcriptUseCase;
+        this._Session = session;
     }
 
     public CourseStatistics getCourseStatistics(String courseId) {
-        return handle("get course statistics", () -> {
-            requireRole(Role.ADMINISTRATOR, Role.INSTRUCTOR);
-            return courseStatisticsUseCase.getStatistics(courseId);
-        });
+        try {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR)) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            CourseStatistics statistics = _CourseStatisticsUseCase.getStatistics(courseId);
+            return statistics;
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public List<Enrollment> getTopStudents(String courseId, int n) {
-        return handle("get top students of a course", () -> {
-            requireRole(Role.ADMINISTRATOR, Role.INSTRUCTOR);
-            return topStudentsUseCase.getTopStudents(courseId, n);
-        });
+        try {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR)) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            List<Enrollment> enrollments = _TopStudentsUseCase.getTopStudents(courseId, n);
+            return enrollments;
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public List<Student> getTopStudents(int n) {
-        return handle("get top students", () -> {
-            requireRole(Role.ADMINISTRATOR);
-            return topStudentsUseCase.getTopStudents(n);
-        });
+        try {
+            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            List<Student> students = _TopStudentsUseCase.getTopStudents(n);
+            return students;
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public List<Enrollment> getAtRisk(String courseId, double threshold) {
-        return handle("get at-risk students of a course", () -> {
-            requireRole(Role.ADMINISTRATOR, Role.INSTRUCTOR);
-            return atRiskStudentsUseCase.getAtRisk(courseId, threshold);
-        });
+        try {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.INSTRUCTOR)) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            List<Enrollment> enrollments = _AtRiskStudentsUseCase.getAtRisk(courseId, threshold);
+            return enrollments;
+        } catch (Exception e) {
+            throw e;
+        }
     }
 
     public List<Enrollment> getAtRisk(double threshold) {
-        return handle("get at-risk students", () -> {
-            requireRole(Role.ADMINISTRATOR);
-            return atRiskStudentsUseCase.getAtRisk(threshold);
-        });
-    }
-
-    /** Administrators can read any transcript, students only their own. */
-    public Transcript getTranscript(String studentId) {
-        return handle("get transcript", () -> {
-            requireRole(Role.ADMINISTRATOR, Role.STUDENT);
-            if (session.getRole() == Role.STUDENT
-                    && !session.getUserId().equals(studentId)) {
-                throw new UnauthorizedException("students can only view their own transcript");
-            }
-            return transcriptUseCase.getTranscript(studentId);
-        });
-    }
-
-    private void requireRole(Role... allowed) {
-        if (!session.isLoggedIn()) {
-            throw new UnauthorizedException("user is not logged in");
-        }
-        if (!List.of(allowed).contains(session.getRole())) {
-            throw new UnauthorizedException("user is not authorized");
-        }
-    }
-
-    private <T> T handle(String action, Supplier<T> work) {
         try {
-            return work.get();
-        } catch (UnauthorizedException | NotFoundException | IllegalArgumentException e) {
-            throw e; // expected problems: the caller shows the message
-        } catch (RuntimeException e) {
-            throw new RuntimeException("Could not " + action, e);
+            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            List<Enrollment> enrollments = _AtRiskStudentsUseCase.getAtRisk(threshold);
+            return enrollments;
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    // administrators can read any transcript, students only their own
+    public Transcript getTranscript(String studentId) {
+        try {
+            if (_Session.isLoggedIn() == false
+                    || (_Session.getRole() != Role.ADMINISTRATOR && _Session.getRole() != Role.STUDENT)) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            if (_Session.getRole() == Role.STUDENT && !_Session.getUserId().equals(studentId)) {
+                throw new UnauthorizedException("user is not authorized");
+            }
+            Transcript transcript = _TranscriptUseCase.getTranscript(studentId);
+            return transcript;
+        } catch (Exception e) {
+            throw e;
         }
     }
 }
