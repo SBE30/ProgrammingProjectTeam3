@@ -15,11 +15,11 @@ import com.grading.exceptions.*;
 
 public class CourseStatisticsUseCase implements ICourseStatisticsUseCase {
 
-    private final Repository<Course> courseRepo;
-    private final Repository<Enrollment> enrollmentRepo;
+    private final IRepository<Course> courseRepo;
+    private final IRepository<Enrollment> enrollmentRepo;
 
-    public CourseStatisticsUseCase(Repository<Course> courseRepo,
-                                   Repository<Enrollment> enrollmentRepo) {
+    public CourseStatisticsUseCase(IRepository<Course> courseRepo,
+                                   IRepository<Enrollment> enrollmentRepo) {
         this.courseRepo = courseRepo;
         this.enrollmentRepo = enrollmentRepo;
     }

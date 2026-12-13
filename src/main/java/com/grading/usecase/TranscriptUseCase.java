@@ -14,13 +14,13 @@ import java.util.List;
 
 public class TranscriptUseCase implements ITranscriptUseCase {
 
-    private final Repository<Enrollment> enrollmentRepo;
-    private final Repository<Course> courseRepo;
-    private final Repository<Student> studentRepo;
+    private final IRepository<Enrollment> enrollmentRepo;
+    private final IRepository<Course> courseRepo;
+    private final IRepository<Student> studentRepo;
 
-    public TranscriptUseCase(Repository<Enrollment> enrollmentRepo,
-                             Repository<Course> courseRepo,
-                             Repository<Student> studentRepo) {
+    public TranscriptUseCase(IRepository<Enrollment> enrollmentRepo,
+                             IRepository<Course> courseRepo,
+                             IRepository<Student> studentRepo) {
         this.enrollmentRepo = enrollmentRepo;
         this.courseRepo = courseRepo;
         this.studentRepo = studentRepo;
