@@ -1,5 +1,6 @@
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\config\ControllerConfig.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\config\RepositoryConfig.java
+C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\config\ServiceConfig.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\config\SessionConfig.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\config\UseCaseConfig.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\controller\AdministratorController.java
@@ -82,6 +83,8 @@ C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\repo\IRep
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\repo\Repository.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\SecondaryController.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\security\Session.java
+C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\services\GpaService.java
+C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\services\interfaces\IGpaService.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\ui\SceneNavigator.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\ui\viewcontroller\admin\AdminDashboardController.java
 C:\Users\LEGION\Dava\ProgrammingProjectTeam3\src\main\java\com\grading\ui\viewcontroller\instructor\InstructorDashboardController.java

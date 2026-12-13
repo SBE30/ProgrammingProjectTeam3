@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.config.ServiceConfig;
 import com.grading.dto.Enrollment.CreateEnrollmentRequest;
 import com.grading.dto.Enrollment.EnrollmentFilter;
 import com.grading.dto.Enrollment.EnrollmentOrderBy;
@@ -20,6 +21,7 @@ import com.grading.models.StudentSemester;
 import com.grading.models.enums.EnrollmentStatus;
 import com.grading.models.enums.Semester;
 import com.grading.repo.IRepository;
+import com.grading.services.interfaces.IGpaService;
 import com.grading.usecase.interfaces.IEnrollmentUseCase;
 
 public class EnrollmentUseCase implements IEnrollmentUseCase {
@@ -28,6 +30,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
     private final IRepository<Student> _Student = RepositoryConfig.students;
     private final IRepository<Course> _Course = RepositoryConfig.courses;
     private final IRepository<StudentSemester> _StudentSemester = RepositoryConfig.semesters;
+    private final IGpaService _GpaService = ServiceConfig.gpa;
 
     @Override
     public Enrollment register(CreateEnrollmentRequest request) {
@@ -134,6 +137,8 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
         }
 
         _Enrollment.update(enrollment);
+        // moving to or from COMPLETED changes which courses count in the GPA
+        _GpaService.recalculate(enrollment.getStudentId().toString());
         return enrollment;
     }
 
@@ -144,6 +149,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
             throw new NotFoundException("Enrollment", id);
         }
         _Enrollment.delete(id);
+        _GpaService.recalculate(enrollment.getStudentId().toString());
     }
 
     @Override
