@@ -69,7 +69,8 @@ public class Main extends Application {
             User user = login();
             if (user == null) {
                 System.out.println("Goodbye.");
-                return;
+                // JavaFX keeps a thread alive once loaded, so end the program explicitly
+                System.exit(0);
             }
             System.out.println("\nWelcome, " + user.getName() + " (" + user.getRole() + ")");
 
