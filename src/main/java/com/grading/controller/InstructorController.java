@@ -127,6 +127,7 @@ public class InstructorController {
     }
 
     public List<Student> getStudentsInMyCourse(String courseId) {
+
         try {
             if (_Session.isLoggedIn() == false || _Session.getRole() != Role.INSTRUCTOR) {
                 throw new UnauthorizedException("user is not authorized");

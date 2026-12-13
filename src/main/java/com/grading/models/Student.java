@@ -20,6 +20,9 @@ public class Student extends User implements ICsvSerializable {
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
     private final IRepository<StudentSemester> _StudentSemester = RepositoryConfig.semesters;
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Enrollment> _Enrollment = RepositoryConfig.enrollments;
 
     private Department department;
     @Setter(AccessLevel.NONE)
@@ -28,9 +31,12 @@ public class Student extends User implements ICsvSerializable {
     private int creditHours;
     @Setter(AccessLevel.NONE)
     private ArrayList<StudentSemester> studentSemesters = new ArrayList<>();
+    @Setter(AccessLevel.NONE)
+    private ArrayList<Enrollment> enrollments = new ArrayList<>();
 
     public Student() {
         this.studentSemesters = new ArrayList<>();
+        this.enrollments = new ArrayList<>();
     }
 
     public Student(String name, String email, String password, String phone, Department department) {
@@ -74,6 +80,8 @@ public class Student extends User implements ICsvSerializable {
     public void loadRelations() {
         studentSemesters.clear();
         studentSemesters.addAll(_StudentSemester.getAll(x -> x.getStudentId().toString().equals(getId()), null));
+        enrollments.clear();
+        enrollments.addAll(_Enrollment.getAll(x->x.getStudentId().toString().equals(getId()),null));
     }
 
 }
