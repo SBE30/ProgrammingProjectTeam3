@@ -1,16 +1,16 @@
 package com.grading.usecase.interfaces;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 
+import com.grading.dto.Assessment.AssessmentFilter;
+import com.grading.dto.Assessment.AssessmentOrderBy;
+import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.models.Project;
 
 public interface IProjectUseCase {
-    public void create(Project project);
+    public Project create(CreateAssessmentRequest request);
     public Project getById(String id);
     public List<Project> getAll(String courseId);
-    public List<Project> getAll(String courseId, Predicate<Project> filter, Comparator<Project> orderBy);
-    public void update(Project project);
+    public List<Project> getAll(String courseId, AssessmentFilter filter, AssessmentOrderBy orderBy);
     public void delete(String id);
 }
