@@ -21,7 +21,7 @@ public class StudentUseCase implements IStudentUseCase {
     private final IRepository<Student> _Student = RepositoryConfig.students;
 
     @Override
-    public void register(CreateStudentRequest request) {
+    public Student register(CreateStudentRequest request) {
         if (_Student.getFirstBy(Student::getEmail, request.getEmail()) != null) {
             throw new IllegalArgumentException("Email already registered");
         }
@@ -31,6 +31,8 @@ public class StudentUseCase implements IStudentUseCase {
                 request.getDepartment());
 
         _Student.add(student);
+
+        return student;
     }
 
     @Override
@@ -80,7 +82,7 @@ public class StudentUseCase implements IStudentUseCase {
     }
 
     @Override
-    public void update(String id, StudentUpdate studentDto) {
+    public Student update(String id, StudentUpdate studentDto) {
         Student student = _Student.getById(id);
         if (student == null) {
             throw new NotFoundException("Student", id);
@@ -97,6 +99,8 @@ public class StudentUseCase implements IStudentUseCase {
         }
 
         _Student.update(student);
+
+        return student;
     }
 
     @Override
