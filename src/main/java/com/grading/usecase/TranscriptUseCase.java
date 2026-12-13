@@ -1,5 +1,6 @@
 package com.grading.usecase;
 
+import com.grading.config.ServiceConfig;
 import com.grading.models.*;
 import com.grading.models.enums.*;
 import com.grading.repo.*;
@@ -51,19 +52,7 @@ public class TranscriptUseCase implements ITranscriptUseCase {
 
             double mark = enrollment.getStudentGrade();
 
-            // ASSUMED cut-offs: keep identical to CourseStatisticsUseCase
-            Grade grade = mark >= 97 ? Grade.AP
-                    : mark >= 93 ? Grade.A
-                    : mark >= 89 ? Grade.AM
-                    : mark >= 84 ? Grade.BP
-                    : mark >= 80 ? Grade.B
-                    : mark >= 76 ? Grade.BM
-                    : mark >= 73 ? Grade.CP
-                    : mark >= 70 ? Grade.C
-                    : mark >= 67 ? Grade.CM
-                    : mark >= 64 ? Grade.DP
-                    : mark >= 60 ? Grade.D
-                    : Grade.F;
+            Grade grade = ServiceConfig.gpa.toGrade(mark);
 
             lines.add(new TranscriptLine(courseId, course.getCode(),
                     course.getCreditHours(), mark, grade));

@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.config.ServiceConfig;
 import com.grading.dto.Mark.CreateMarkRequest;
 import com.grading.dto.Mark.MarkFilter;
 import com.grading.dto.Mark.MarkOrderBy;
@@ -19,7 +20,9 @@ import com.grading.models.Enrollment;
 import com.grading.models.Exam;
 import com.grading.models.Mark;
 import com.grading.models.Project;
+import com.grading.models.enums.EnrollmentStatus;
 import com.grading.repo.IRepository;
+import com.grading.services.interfaces.IGpaService;
 import com.grading.usecase.interfaces.IMarkUseCase;
 
 public class MarkUseCase implements IMarkUseCase {
@@ -29,6 +32,7 @@ public class MarkUseCase implements IMarkUseCase {
     private final IRepository<Exam> _Exam = RepositoryConfig.exams;
     private final IRepository<Assignment> _Assignment = RepositoryConfig.assignments;
     private final IRepository<Project> _Project = RepositoryConfig.projects;
+    private final IGpaService _GpaService = ServiceConfig.gpa;
 
     @Override
     public Mark create(CreateMarkRequest request) {
@@ -168,6 +172,11 @@ public class MarkUseCase implements IMarkUseCase {
                 _Mark.getAll(m -> m.getEnrollmentId().toString().equals(enrollmentId), null));
         enrollment.calculateStudentGrade(marks);
         _Enrollment.update(enrollment);
+
+        // a changed mark on a finished course changes the student's GPA
+        if (enrollment.getStatus() == EnrollmentStatus.COMPLETED) {
+            _GpaService.recalculate(enrollment.getStudentId().toString());
+        }
     }
 
 }

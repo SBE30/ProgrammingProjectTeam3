@@ -1,5 +1,6 @@
 package com.grading.usecase;
 
+import com.grading.config.ServiceConfig;
 import com.grading.models.enums.*;
 import com.grading.repo.*;
 import com.grading.usecase.interfaces.*;
@@ -47,19 +48,7 @@ public class CourseStatisticsUseCase implements ICourseStatisticsUseCase {
             double mark = enrollment.getStudentGrade();
             marks.accept(mark);
 
-            // ASSUMED cut-offs (out of 100): replace with your faculty's scale
-            Grade grade = mark >= 97 ? Grade.AP
-                    : mark >= 93 ? Grade.A
-                    : mark >= 89 ? Grade.AM
-                    : mark >= 84 ? Grade.BP
-                    : mark >= 80 ? Grade.B
-                    : mark >= 76 ? Grade.BM
-                    : mark >= 73 ? Grade.CP
-                    : mark >= 70 ? Grade.C
-                    : mark >= 67 ? Grade.CM
-                    : mark >= 64 ? Grade.DP
-                    : mark >= 60 ? Grade.D
-                    : Grade.F;
+            Grade grade = ServiceConfig.gpa.toGrade(mark);
 
             distribution.merge(grade, 1, Integer::sum);
             if (grade != Grade.F) {

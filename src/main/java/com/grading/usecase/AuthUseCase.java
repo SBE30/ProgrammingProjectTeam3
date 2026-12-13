@@ -1,6 +1,5 @@
 package com.grading.usecase;
 
-import java.lang.reflect.InaccessibleObjectException;
 
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -33,12 +32,12 @@ public class AuthUseCase implements IAuthUseCase {
             user = _Student.getFirstBy(Student::getEmail, email);
         }
         if (user == null) {
-            throw new InaccessibleObjectException("The email or password in Invalid");
+            throw new InvalidCredentialsException("The email or password is invalid");
         }
 
         boolean checkPassword = BCrypt.checkpw(password, user.getPassword());
         if (checkPassword == false) {
-            throw new InaccessibleObjectException("The email or password in Invalid");
+            throw new InvalidCredentialsException("The email or password is invalid");
         }
 
         session.setUser(user);
