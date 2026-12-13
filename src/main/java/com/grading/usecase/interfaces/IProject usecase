@@ -1,0 +1,10 @@
+import java.util.List;
+
+public interface IProjectUseCase {
+    void create(Project project);
+    Project getById(String id);
+    List<Project> getAll(String courseId);
+    List<Project> getAll(String courseId, ProjectFilter filter, ProjectOrderBy orderBy);
+    void update(Project project);
+    void delete(String id);
+}

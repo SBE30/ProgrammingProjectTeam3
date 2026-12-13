@@ -1,0 +1,70 @@
+
+
+public class ProjectUseCase implements IProjectUseCase {
+
+    private final IRepository<Project> projectRepo = RepositoryConfig.projects;
+
+    @Override
+    public void create(Project project) {
+        if (project == null) {
+            throw new IllegalArgumentException("Project cannot be null");
+        }
+        projectRepo.create(project);
+    }
+
+    @Override
+    public Project getById(String id) {
+        Project project = projectRepo.getById(id);
+        if (project == null) {
+            throw new NotFoundException("Project", id);
+        }
+        return project;
+    }
+
+    @Override
+    public List<Project> getAll(String courseId) {
+        return getAll(courseId, null, null);
+    }
+
+    @Override
+    public List<Project> getAll(String courseId, ProjectFilter filter, ProjectOrderBy orderBy) {
+        if (courseId == null || courseId.isBlank()) {
+            throw new IllegalArgumentException("courseId is required");
+        }
+
+        Predicate<Project> predicate = p -> courseId.equals(p.getCourseId());
+
+        if (filter != null && filter.getTitle() != null && !filter.getTitle().isBlank()) {
+            String text = filter.getTitle().toLowerCase();
+            predicate = predicate.and(p -> p.getTitle() != null
+                    && p.getTitle().toLowerCase().contains(text));
+        }
+
+        Comparator<Project> comparator = null;
+        if (orderBy != null && orderBy.isTitle()) {
+            comparator = Comparator.comparing(Project::getTitle,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
+        }
+
+        return projectRepo.getAll(predicate, comparator);
+    }
+
+    @Override
+    public void update(Project project) {
+        if (project == null) {
+            throw new IllegalArgumentException("Project cannot be null");
+        }
+        if (projectRepo.getById(project.getId()) == null) {
+            throw new NotFoundException("Project", project.getId());
+        }
+        projectRepo.update(project);
+    }
+
+    @Override
+    public void delete(String id) {
+        if (projectRepo.getById(id) == null) {
+            throw new NotFoundException("Project", id);
+        }
+        projectRepo.delete(id);
+    }
+}

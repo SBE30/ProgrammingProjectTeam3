@@ -1,0 +1,10 @@
+import java.util.List;
+
+public interface IExamUseCase {
+    void create(Exam exam);
+    Exam getById(String id);
+    List<Exam> getAll(String courseId);
+    List<Exam> getAll(String courseId, ExamFilter filter, ExamOrderBy orderBy);
+    void update(Exam exam);
+    void delete(String id);
+}
