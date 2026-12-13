@@ -8,5 +8,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class CreateAssessmentRequest {
     private String courseId;
+    private String title;
     private int maxGrade;
 }

@@ -15,8 +15,8 @@ public class Project extends Assessment implements ICsvSerializable {
     public Project() {
     }
 
-    public Project(UUID courseId, int maxGrade) {
-        super(courseId, maxGrade);
+    public Project(UUID courseId, String title, int maxGrade) {
+        super(courseId, title, maxGrade);
     }
 
     @Override
@@ -31,19 +31,20 @@ public class Project extends Assessment implements ICsvSerializable {
 
     @Override
     public String[] getHeaders() {
-        return new String[]{"id", "courseId", "maxGrade"};
+        return new String[]{"id", "courseId", "title", "maxGrade"};
     }
 
     @Override
     public String[] toCsvRow() {
-        return new String[]{id.toString(), courseId.toString(), String.valueOf(maxGrade)};
+        return new String[]{id.toString(), courseId.toString(), title == null ? "" : title, String.valueOf(maxGrade)};
     }
 
     @Override
     public void fromCsvRow(String[] row) {
         this.id = UUID.fromString(row[0]);
         this.courseId = UUID.fromString(row[1]);
-        this.maxGrade = Integer.parseInt(row[2]);
+        this.title = row[2];
+        this.maxGrade = Integer.parseInt(row[3]);
     }
 
     @Override

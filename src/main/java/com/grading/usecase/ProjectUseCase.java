@@ -27,11 +27,14 @@ public class ProjectUseCase implements IProjectUseCase {
         if (courseId == null || _Course.getById(courseId) == null) {
             throw new NotFoundException("Course", courseId);
         }
+        if (request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new IllegalArgumentException("Title is required");
+        }
         if (request.getMaxGrade() <= 0) {
             throw new IllegalArgumentException("Max grade must be greater than 0");
         }
 
-        Project project = new Project(UUID.fromString(courseId), request.getMaxGrade());
+        Project project = new Project(UUID.fromString(courseId), request.getTitle(), request.getMaxGrade());
         _Project.add(project);
         return project;
     }

@@ -27,11 +27,14 @@ public class AssignmentUseCase implements IAssignmentUseCase {
         if (courseId == null || _Course.getById(courseId) == null) {
             throw new NotFoundException("Course", courseId);
         }
+        if (request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new IllegalArgumentException("Title is required");
+        }
         if (request.getMaxGrade() <= 0) {
             throw new IllegalArgumentException("Max grade must be greater than 0");
         }
 
-        Assignment assignment = new Assignment(UUID.fromString(courseId), request.getMaxGrade());
+        Assignment assignment = new Assignment(UUID.fromString(courseId), request.getTitle(), request.getMaxGrade());
         _Assignment.add(assignment);
         return assignment;
     }
