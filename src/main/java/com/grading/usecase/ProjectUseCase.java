@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import com.grading.config.RepositoryConfig;
 import com.grading.dto.Assessment.AssessmentFilter;
 import com.grading.dto.Assessment.AssessmentOrderBy;
+import com.grading.dto.Assessment.AssessmentUpdate;
 import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
@@ -76,6 +77,24 @@ public class ProjectUseCase implements IProjectUseCase {
         }
 
         return _Project.getAll(predicate, comparator);
+    }
+
+    @Override
+    public Project update(String id, AssessmentUpdate updateDto) {
+        Project project = _Project.getById(id);
+        if (project == null) {
+            throw new NotFoundException("Project", id);
+        }
+
+        if (updateDto.getMaxGrade() != null) {
+            if (updateDto.getMaxGrade() <= 0) {
+                throw new IllegalArgumentException("Max grade must be greater than 0");
+            }
+            project.setMaxGrade(updateDto.getMaxGrade());
+        }
+
+        _Project.update(project);
+        return project;
     }
 
     @Override

@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import com.grading.config.RepositoryConfig;
 import com.grading.dto.Assessment.AssessmentFilter;
 import com.grading.dto.Assessment.AssessmentOrderBy;
+import com.grading.dto.Assessment.AssessmentUpdate;
 import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
@@ -76,6 +77,24 @@ public class ExamUseCase implements IExamUseCase {
         }
 
         return _Exam.getAll(predicate, comparator);
+    }
+
+    @Override
+    public Exam update(String id, AssessmentUpdate updateDto) {
+        Exam exam = _Exam.getById(id);
+        if (exam == null) {
+            throw new NotFoundException("Exam", id);
+        }
+
+        if (updateDto.getMaxGrade() != null) {
+            if (updateDto.getMaxGrade() <= 0) {
+                throw new IllegalArgumentException("Max grade must be greater than 0");
+            }
+            exam.setMaxGrade(updateDto.getMaxGrade());
+        }
+
+        _Exam.update(exam);
+        return exam;
     }
 
     @Override

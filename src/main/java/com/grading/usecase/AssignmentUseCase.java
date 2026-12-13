@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import com.grading.config.RepositoryConfig;
 import com.grading.dto.Assessment.AssessmentFilter;
 import com.grading.dto.Assessment.AssessmentOrderBy;
+import com.grading.dto.Assessment.AssessmentUpdate;
 import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
@@ -76,6 +77,24 @@ public class AssignmentUseCase implements IAssignmentUseCase {
         }
 
         return _Assignment.getAll(predicate, comparator);
+    }
+
+    @Override
+    public Assignment update(String id, AssessmentUpdate updateDto) {
+        Assignment assignment = _Assignment.getById(id);
+        if (assignment == null) {
+            throw new NotFoundException("Assignment", id);
+        }
+
+        if (updateDto.getMaxGrade() != null) {
+            if (updateDto.getMaxGrade() <= 0) {
+                throw new IllegalArgumentException("Max grade must be greater than 0");
+            }
+            assignment.setMaxGrade(updateDto.getMaxGrade());
+        }
+
+        _Assignment.update(assignment);
+        return assignment;
     }
 
     @Override
