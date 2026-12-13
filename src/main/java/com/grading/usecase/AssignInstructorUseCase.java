@@ -1,4 +1,3 @@
-
 package com.grading.usecase;
 
 import java.util.UUID;
@@ -16,36 +15,30 @@ public class AssignInstructorUseCase implements IAssignInstructorUseCase {
     private final IRepository<Instructor> _Instructor = RepositoryConfig.instructors;
 
     @Override
-    public void assignInstructorToCourse(String instructorId, String courseId) {
-
+    public void assign(String instructorId, String courseId) {
         Course course = _Course.getById(courseId);
-
         if (course == null) {
             throw new NotFoundException("Course", courseId);
         }
 
         Instructor instructor = _Instructor.getById(instructorId);
-
         if (instructor == null) {
             throw new NotFoundException("Instructor", instructorId);
         }
 
-        course.setInstructorId(UUID.fromString(instructorId));
-
+        course.setInstructorId(UUID.fromString(instructor.getId()));
         _Course.update(course);
     }
 
     @Override
-    public void unassignInstructorFromCourse(String courseId) {
-
+    public void unassign(String courseId) {
         Course course = _Course.getById(courseId);
-
         if (course == null) {
             throw new NotFoundException("Course", courseId);
         }
 
         course.setInstructorId(null);
-
+        course.setInstructor(null);
         _Course.update(course);
     }
 }
