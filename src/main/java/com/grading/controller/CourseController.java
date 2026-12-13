@@ -36,7 +36,8 @@ public class CourseController {
 
     public Course getById(String id) {
         try {
-            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+            // any logged-in user can read courses (access matrix)
+            if (_Session.isLoggedIn() == false) {
                 throw new UnauthorizedException("user is not authorized");
             }
             Course course = _CourseUseCase.getById(id);
@@ -48,7 +49,8 @@ public class CourseController {
 
     public List<Course> getAll() {
         try {
-            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+            // any logged-in user can read courses (access matrix)
+            if (_Session.isLoggedIn() == false) {
                 throw new UnauthorizedException("user is not authorized");
             }
             List<Course> courses = _CourseUseCase.getAll();
@@ -60,7 +62,8 @@ public class CourseController {
 
     public List<Course> getAll(CourseFilter filter, CourseOrderBy orderBy) {
         try {
-            if (_Session.isLoggedIn() == false || _Session.getRole() != Role.ADMINISTRATOR) {
+            // any logged-in user can read courses (access matrix)
+            if (_Session.isLoggedIn() == false) {
                 throw new UnauthorizedException("user is not authorized");
             }
             List<Course> courses = _CourseUseCase.getAll(filter, orderBy);
