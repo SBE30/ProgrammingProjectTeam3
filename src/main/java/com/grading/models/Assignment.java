@@ -2,15 +2,22 @@ package com.grading.models;
 
 import java.util.UUID;
 
+import com.grading.config.RepositoryConfig;
 import com.grading.models.enums.AssessmentType;
 import com.grading.repo.ICsvSerializable;
+import com.grading.repo.IRepository;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
 public class Assignment extends Assessment implements ICsvSerializable {
+
+    @Setter(AccessLevel.NONE)
+    @Getter(AccessLevel.NONE)
+    private final IRepository<Course> _Course = RepositoryConfig.courses;
 
     public Assignment() {
     }
@@ -49,6 +56,7 @@ public class Assignment extends Assessment implements ICsvSerializable {
 
     @Override
     public void loadRelations() {
+        this.course = _Course.getById(this.courseId.toString());
     }
 
 }
