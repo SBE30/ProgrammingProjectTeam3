@@ -1,48 +1,51 @@
+
 package com.grading.usecase;
 
 import java.util.UUID;
 
+import com.grading.config.RepositoryConfig;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
 import com.grading.models.Instructor;
-import com.grading.repo.Repository;
+import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.IAssignInstructorUseCase;
 
 public class AssignInstructorUseCase implements IAssignInstructorUseCase {
 
-    private final Repository<Course> _CourseRepo;
-    private final Repository<Instructor> _InstructorRepo;
-
-    public AssignInstructorUseCase(Repository<Course> courseRepo,
-            Repository<Instructor> instructorRepo) {
-        this._CourseRepo = courseRepo;
-        this._InstructorRepo = instructorRepo;
-    }
+    private final IRepository<Course> _Course = RepositoryConfig.courses;
+    private final IRepository<Instructor> _Instructor = RepositoryConfig.instructors;
 
     @Override
-    public void assign(String instructorId, String courseId) {
-        Course course = _CourseRepo.getById(courseId);
+    public void assignInstructorToCourse(String instructorId, String courseId) {
+
+        Course course = _Course.getById(courseId);
+
         if (course == null) {
-            throw new NotFoundException("course not found");
+            throw new NotFoundException("Course", courseId);
         }
 
-        Instructor instructor = _InstructorRepo.getById(instructorId);
+        Instructor instructor = _Instructor.getById(instructorId);
+
         if (instructor == null) {
-            throw new NotFoundException("instructor not found");
+            throw new NotFoundException("Instructor", instructorId);
         }
 
         course.setInstructorId(UUID.fromString(instructorId));
-        _CourseRepo.update(course);
+
+        _Course.update(course);
     }
 
     @Override
-    public void unassign(String courseId) {
-        Course course = _CourseRepo.getById(courseId);
+    public void unassignInstructorFromCourse(String courseId) {
+
+        Course course = _Course.getById(courseId);
+
         if (course == null) {
-            throw new NotFoundException("course not found");
+            throw new NotFoundException("Course", courseId);
         }
 
         course.setInstructorId(null);
-        _CourseRepo.update(course);
+
+        _Course.update(course);
     }
 }
