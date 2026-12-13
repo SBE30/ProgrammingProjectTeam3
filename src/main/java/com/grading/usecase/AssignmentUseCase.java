@@ -89,6 +89,9 @@ public class AssignmentUseCase implements IAssignmentUseCase {
             throw new NotFoundException("Assignment", id);
         }
 
+        if (updateDto.getTitle() != null && !updateDto.getTitle().isBlank()) {
+            assignment.setTitle(updateDto.getTitle());
+        }
         if (updateDto.getMaxGrade() != null) {
             if (updateDto.getMaxGrade() <= 0) {
                 throw new IllegalArgumentException("Max grade must be greater than 0");

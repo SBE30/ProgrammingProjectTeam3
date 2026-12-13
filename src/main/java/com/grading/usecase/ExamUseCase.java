@@ -89,6 +89,9 @@ public class ExamUseCase implements IExamUseCase {
             throw new NotFoundException("Exam", id);
         }
 
+        if (updateDto.getTitle() != null && !updateDto.getTitle().isBlank()) {
+            exam.setTitle(updateDto.getTitle());
+        }
         if (updateDto.getMaxGrade() != null) {
             if (updateDto.getMaxGrade() <= 0) {
                 throw new IllegalArgumentException("Max grade must be greater than 0");

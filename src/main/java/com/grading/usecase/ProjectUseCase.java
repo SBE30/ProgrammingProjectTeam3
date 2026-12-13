@@ -89,6 +89,9 @@ public class ProjectUseCase implements IProjectUseCase {
             throw new NotFoundException("Project", id);
         }
 
+        if (updateDto.getTitle() != null && !updateDto.getTitle().isBlank()) {
+            project.setTitle(updateDto.getTitle());
+        }
         if (updateDto.getMaxGrade() != null) {
             if (updateDto.getMaxGrade() <= 0) {
                 throw new IllegalArgumentException("Max grade must be greater than 0");
