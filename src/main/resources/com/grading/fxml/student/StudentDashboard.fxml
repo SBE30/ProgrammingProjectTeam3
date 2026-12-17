@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.grading.ui.viewcontroller.student.StudentDashboardController">
+
+    <top>
+        <HBox styleClass="topbar">
+            <Label text="Student Dashboard" styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel" styleClass="topbar-user"/>
+            <Button text="Logout" styleClass="btn-danger" onAction="#handleLogout"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- MY COURSES TAB -->
+            <Tab text="My Courses">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Register for Course:" styleClass="section-title"/>
+                        <ComboBox fx:id="availableCoursesBox" promptText="Select Course" prefWidth="280"/>
+                        <Button text="Register" styleClass="btn-primary" onAction="#handleRegisterCourse"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Withdraw Selected" styleClass="btn-danger" onAction="#handleWithdrawCourse"/>
+                        <Button text="Refresh" styleClass="btn-secondary" onAction="#refreshAll"/>
+                    </HBox>
+
+                    <TableView fx:id="enrollmentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="enrCourseCol" text="Course" prefWidth="300"/>
+                            <TableColumn fx:id="enrDateCol" text="Registration Date" prefWidth="150"/>
+                            <TableColumn fx:id="enrStatusCol" text="Status" prefWidth="140"/>
+                            <TableColumn fx:id="enrGradeCol" text="Total Grade" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- TRANSCRIPT TAB -->
+            <Tab text="My Transcript">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="24" styleClass="card" alignment="CENTER_LEFT">
+                        <VBox>
+                            <Label text="Cumulative GPA" styleClass="stat-label"/>
+                            <Label fx:id="gpaValueLabel" text="0.00" styleClass="stat-value"/>
+                        </VBox>
+                        <VBox>
+                            <Label text="Total Credit Hours" styleClass="stat-label"/>
+                            <Label fx:id="creditsValueLabel" text="0" styleClass="stat-value"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh Transcript" styleClass="btn-secondary" onAction="#refreshTranscript"/>
+                    </HBox>
+
+                    <TableView fx:id="transcriptTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="trCodeCol" text="Course Code" prefWidth="160"/>
+                            <TableColumn fx:id="trCreditsCol" text="Credit Hours" prefWidth="130"/>
+                            <TableColumn fx:id="trScoreCol" text="Score" prefWidth="130"/>
+                            <TableColumn fx:id="trGradeCol" text="Letter Grade" prefWidth="140"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- PROFILE TAB -->
+            <Tab text="My Profile">
+                <VBox spacing="14" maxWidth="520" style="-fx-padding: 20;">
+                    <VBox spacing="12" styleClass="card">
+                        <Label text="Update Profile" styleClass="section-title"/>
+
+                        <VBox spacing="4">
+                            <Label text="Email (read-only)"/>
+                            <TextField fx:id="profileEmailField" editable="false"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Name"/>
+                            <TextField fx:id="profileNameField"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Phone"/>
+                            <TextField fx:id="profilePhoneField"/>
+                        </VBox>
+
+                        <VBox spacing="4">
+                            <Label text="Department"/>
+                            <ComboBox fx:id="profileDeptBox" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <Button text="Save Changes" styleClass="btn-primary" onAction="#handleUpdateProfile"/>
+                    </VBox>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

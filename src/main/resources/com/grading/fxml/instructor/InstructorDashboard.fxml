@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.grading.ui.viewcontroller.instructor.InstructorDashboardController">
+
+    <top>
+        <HBox styleClass="topbar">
+            <Label text="Instructor Dashboard" styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel" styleClass="topbar-user"/>
+            <Button text="Course Reports" styleClass="btn-primary" onAction="#handleOpenReports"/>
+            <Button text="Logout" styleClass="btn-danger" onAction="#handleLogout"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox spacing="10" prefWidth="280" style="-fx-padding: 16; -fx-background-color: #ffffff; -fx-border-color: #e2e8f0; -fx-border-width: 0 1 0 0;">
+            <Label text="My Courses" styleClass="section-title"/>
+            <TableView fx:id="coursesTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="courseCodeCol" text="Code" prefWidth="80"/>
+                    <TableColumn fx:id="courseTitleCol" text="Title" prefWidth="165"/>
+                </columns>
+            </TableView>
+            <Button text="Refresh Courses" maxWidth="Infinity" styleClass="btn-secondary" onAction="#refreshCourses"/>
+        </VBox>
+    </left>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- STUDENTS & MARKS TAB -->
+            <Tab text="Students &amp; Marks">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <Label fx:id="selectedCourseLabel" text="Select a course from the left panel" styleClass="section-title"/>
+
+                    <TableView fx:id="enrollmentsTable" prefHeight="240">
+                        <columns>
+                            <TableColumn fx:id="enrStudentNameCol" text="Student" prefWidth="220"/>
+                            <TableColumn fx:id="enrStatusCol" text="Status" prefWidth="120"/>
+                            <TableColumn fx:id="enrTotalGradeCol" text="Total Grade" prefWidth="110"/>
+                            <TableColumn fx:id="enrDateCol" text="Registered" prefWidth="130"/>
+                        </columns>
+                    </TableView>
+
+                    <Label text="Marks for Selected Enrollment" styleClass="section-title"/>
+
+                    <TableView fx:id="marksTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="markTypeCol" text="Type" prefWidth="130"/>
+                            <TableColumn fx:id="markAssessmentCol" text="Assessment" prefWidth="260"/>
+                            <TableColumn fx:id="markGradeCol" text="Grade" prefWidth="110"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <ComboBox fx:id="markAssessmentBox" promptText="Select Assessment" prefWidth="250"/>
+                        <TextField fx:id="markGradeField" promptText="Grade" prefWidth="100"/>
+                        <Button text="Add Mark" styleClass="btn-primary" onAction="#handleAddMark"/>
+                        <Button text="Update Selected" styleClass="btn-secondary" onAction="#handleUpdateMark"/>
+                        <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteMark"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ASSESSMENTS TAB -->
+            <Tab text="Assessments">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Course Assessments (Exams, Assignments, Projects)" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteAssessment"/>
+                    </HBox>
+
+                    <TableView fx:id="assessmentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="assTypeCol" text="Type" prefWidth="140"/>
+                            <TableColumn fx:id="assTitleCol" text="Title" prefWidth="340"/>
+                            <TableColumn fx:id="assMaxCol" text="Max Grade" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <ComboBox fx:id="assTypeBox" promptText="Type" prefWidth="140"/>
+                        <TextField fx:id="assTitleField" promptText="Assessment Title" prefWidth="260"/>
+                        <TextField fx:id="assMaxField" promptText="Max Grade" prefWidth="110"/>
+                        <Button text="Add Assessment" styleClass="btn-primary" onAction="#handleAddAssessment"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

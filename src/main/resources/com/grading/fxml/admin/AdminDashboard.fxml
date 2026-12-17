@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.grading.ui.viewcontroller.admin.AdminDashboardController">
+
+    <top>
+        <HBox styleClass="topbar">
+            <Label text="Admin Dashboard" styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel" styleClass="topbar-user"/>
+            <Button text="Reports" styleClass="btn-primary" onAction="#handleOpenReports"/>
+            <Button text="Logout" styleClass="btn-danger" onAction="#handleLogout"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- STUDENTS TAB -->
+            <Tab text="Students">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="studentSearchField" promptText="Search by name..." prefWidth="200"/>
+                        <ComboBox fx:id="studentFilterDeptBox" promptText="All Departments" prefWidth="200"/>
+                        <Button text="Search" styleClass="btn-primary" onAction="#handleSearchStudents"/>
+                        <Button text="Reset" styleClass="btn-secondary" onAction="#handleResetStudents"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="View Transcript" styleClass="btn-success" onAction="#handleViewSelectedTranscript"/>
+                        <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteStudent"/>
+                    </HBox>
+
+                    <TableView fx:id="studentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="stuNameCol" text="Name" prefWidth="180"/>
+                            <TableColumn fx:id="stuEmailCol" text="Email" prefWidth="210"/>
+                            <TableColumn fx:id="stuPhoneCol" text="Phone" prefWidth="130"/>
+                            <TableColumn fx:id="stuDeptCol" text="Department" prefWidth="210"/>
+                            <TableColumn fx:id="stuGpaCol" text="GPA" prefWidth="80"/>
+                            <TableColumn fx:id="stuCreditsCol" text="Credits" prefWidth="80"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="stuNameField" promptText="Name" prefWidth="150"/>
+                        <TextField fx:id="stuEmailField" promptText="Email" prefWidth="180"/>
+                        <PasswordField fx:id="stuPassField" promptText="Password" prefWidth="130"/>
+                        <TextField fx:id="stuPhoneField" promptText="Phone" prefWidth="120"/>
+                        <ComboBox fx:id="stuDeptBox" promptText="Department" prefWidth="180"/>
+                        <Button text="Add Student" styleClass="btn-primary" onAction="#handleAddStudent"/>
+                        <Button text="Update Selected" styleClass="btn-secondary" onAction="#handleUpdateStudent"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- INSTRUCTORS TAB -->
+            <Tab text="Instructors">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Manage Instructors" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh" styleClass="btn-secondary" onAction="#refreshInstructors"/>
+                        <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteInstructor"/>
+                    </HBox>
+
+                    <TableView fx:id="instructorsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="instNameCol" text="Name" prefWidth="200"/>
+                            <TableColumn fx:id="instEmailCol" text="Email" prefWidth="230"/>
+                            <TableColumn fx:id="instPhoneCol" text="Phone" prefWidth="130"/>
+                            <TableColumn fx:id="instTitleCol" text="Title" prefWidth="160"/>
+                            <TableColumn fx:id="instDeptCol" text="Department" prefWidth="220"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="instNameField" promptText="Name" prefWidth="140"/>
+                        <TextField fx:id="instEmailField" promptText="Email" prefWidth="170"/>
+                        <PasswordField fx:id="instPassField" promptText="Password" prefWidth="120"/>
+                        <TextField fx:id="instPhoneField" promptText="Phone" prefWidth="110"/>
+                        <ComboBox fx:id="instTitleBox" promptText="Title" prefWidth="140"/>
+                        <ComboBox fx:id="instDeptBox" promptText="Department" prefWidth="160"/>
+                        <Button text="Add Instructor" styleClass="btn-primary" onAction="#handleAddInstructor"/>
+                        <Button text="Update Selected" styleClass="btn-secondary" onAction="#handleUpdateInstructor"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- ADMINISTRATORS TAB -->
+            <Tab text="Administrators">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Manage Administrators" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Refresh" styleClass="btn-secondary" onAction="#refreshAdmins"/>
+                        <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteAdmin"/>
+                    </HBox>
+
+                    <TableView fx:id="adminsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="adminNameCol" text="Name" prefWidth="240"/>
+                            <TableColumn fx:id="adminEmailCol" text="Email" prefWidth="280"/>
+                            <TableColumn fx:id="adminPhoneCol" text="Phone" prefWidth="180"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="adminNameField" promptText="Name" prefWidth="180"/>
+                        <TextField fx:id="adminEmailField" promptText="Email" prefWidth="220"/>
+                        <PasswordField fx:id="adminPassField" promptText="Password" prefWidth="160"/>
+                        <TextField fx:id="adminPhoneField" promptText="Phone" prefWidth="150"/>
+                        <Button text="Add Admin" styleClass="btn-primary" onAction="#handleAddAdmin"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- COURSES & ASSIGNMENT TAB -->
+            <Tab text="Courses">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Courses &amp; Instructor Assignment" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="assignInstructorBox" promptText="Select Instructor" prefWidth="220"/>
+                        <Button text="Assign to Selected Course" styleClass="btn-success" onAction="#handleAssignInstructor"/>
+                        <Button text="Unassign" styleClass="btn-secondary" onAction="#handleUnassignInstructor"/>
+                        <Button text="Delete Course" styleClass="btn-danger" onAction="#handleDeleteCourse"/>
+                    </HBox>
+
+                    <TableView fx:id="coursesTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="courseCodeCol" text="Code" prefWidth="120"/>
+                            <TableColumn fx:id="courseTitleCol" text="Title" prefWidth="260"/>
+                            <TableColumn fx:id="courseCreditsCol" text="Credits" prefWidth="90"/>
+                            <TableColumn fx:id="courseDeadlineCol" text="Withdrawal Deadline" prefWidth="170"/>
+                            <TableColumn fx:id="courseInstructorCol" text="Instructor" prefWidth="240"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="courseCodeField" promptText="Code (e.g. CS201)" prefWidth="140"/>
+                        <TextField fx:id="courseTitleField" promptText="Course Title" prefWidth="230"/>
+                        <TextField fx:id="courseCreditsField" promptText="Credits" prefWidth="80"/>
+                        <DatePicker fx:id="courseDeadlinePicker" promptText="Withdrawal Deadline" prefWidth="180"/>
+                        <Button text="Add Course" styleClass="btn-primary" onAction="#handleAddCourse"/>
+                        <Button text="Update Selected" styleClass="btn-secondary" onAction="#handleUpdateCourse"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- SEMESTERS & ENROLLMENTS TAB -->
+            <Tab text="Semesters &amp; Enrollments">
+                <VBox spacing="12" style="-fx-padding: 16;">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Open Semester:" styleClass="section-title"/>
+                        <ComboBox fx:id="semStudentBox" promptText="Select Student" prefWidth="230"/>
+                        <ComboBox fx:id="semTermBox" promptText="Semester" prefWidth="130"/>
+                        <Button text="Create Semester" styleClass="btn-primary" onAction="#handleCreateSemester"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Delete Selected Semester" styleClass="btn-danger" onAction="#handleDeleteSemester"/>
+                    </HBox>
+
+                    <TableView fx:id="semestersTable" prefHeight="200">
+                        <columns>
+                            <TableColumn fx:id="semStudentCol" text="Student" prefWidth="240"/>
+                            <TableColumn fx:id="semYearCol" text="Year" prefWidth="100"/>
+                            <TableColumn fx:id="semTermCol" text="Semester" prefWidth="130"/>
+                            <TableColumn fx:id="semGpaCol" text="GPA" prefWidth="100"/>
+                            <TableColumn fx:id="semCreditsCol" text="Credits" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Enrollments:" styleClass="section-title"/>
+                        <ComboBox fx:id="enrStudentBox" promptText="Student" prefWidth="190"/>
+                        <ComboBox fx:id="enrCourseBox" promptText="Course" prefWidth="190"/>
+                        <Button text="Register" styleClass="btn-primary" onAction="#handleRegisterEnrollment"/>
+                        <ComboBox fx:id="enrStatusBox" promptText="New Status" prefWidth="130"/>
+                        <Button text="Set Status" styleClass="btn-secondary" onAction="#handleUpdateEnrollmentStatus"/>
+                        <Button text="Delete" styleClass="btn-danger" onAction="#handleDeleteEnrollment"/>
+                    </HBox>
+
+                    <TableView fx:id="enrollmentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="enrStudentCol" text="Student" prefWidth="220"/>
+                            <TableColumn fx:id="enrCourseCol" text="Course" prefWidth="220"/>
+                            <TableColumn fx:id="enrDateCol" text="Registered" prefWidth="130"/>
+                            <TableColumn fx:id="enrStatusCol" text="Status" prefWidth="130"/>
+                            <TableColumn fx:id="enrGradeCol" text="Grade" prefWidth="100"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

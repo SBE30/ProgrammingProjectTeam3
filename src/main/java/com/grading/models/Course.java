@@ -88,7 +88,7 @@ public class Course implements ICsvSerializable {
     // instructorId is empty in the CSV until an instructor is assigned
     @Override
     public String[] toCsvRow() {
-        return new String[]{id.toString(), title, code, instructorId == null ? "" : instructorId.toString(), String.valueOf(creditHours), withdrawalDeadline.toString()};
+        return new String[]{id.toString(), title, code, instructorId == null ? "" : instructorId.toString(), String.valueOf(creditHours), withdrawalDeadline == null ? "" : withdrawalDeadline.toString()};
     }
 
     @Override
@@ -98,7 +98,7 @@ public class Course implements ICsvSerializable {
         this.code = row[2];
         this.instructorId = row[3].isEmpty() ? null : UUID.fromString(row[3]);
         this.creditHours = Integer.parseInt(row[4]);
-        this.withdrawalDeadline = LocalDate.parse(row[5]);
+        this.withdrawalDeadline = row[5].isEmpty() ? null : LocalDate.parse(row[5]);
     }
 
     @Override
@@ -111,7 +111,7 @@ public class Course implements ICsvSerializable {
         exams.addAll(_Exams.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
         enrollments.clear();
         enrollments.addAll(_Enrollments.getAll(x -> x.getCourseId().toString().equals(this.getId()), null));
-        this.instructor = _Instructor.getById(this.instructorId.toString());
+        this.instructor = (this.instructorId == null) ? null : _Instructor.getById(this.instructorId.toString());
     }
 
 }
