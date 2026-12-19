@@ -1,151 +1,252 @@
 package com.grading.config;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.UUID;
 
-import com.grading.dto.Administrator.CreateAdministratorRequest;
-import com.grading.dto.Assessment.CreateAssessmentRequest;
-import com.grading.dto.Course.CreateCourseRequest;
-import com.grading.dto.Enrollment.CreateEnrollmentRequest;
-import com.grading.dto.Enrollment.EnrollmentUpdate;
-import com.grading.dto.Instructor.CreateInstructorRequest;
-import com.grading.dto.Mark.CreateMarkRequest;
-import com.grading.dto.Student.CreateStudentRequest;
-import com.grading.dto.StudentSemester.CreateStudentSemesterRequest;
-import com.grading.models.Assessment;
+import org.mindrot.jbcrypt.BCrypt;
+
+import com.grading.fileHandler.CsvFileHandler;
+import com.grading.models.Administrator;
+import com.grading.models.Assignment;
 import com.grading.models.Course;
 import com.grading.models.Enrollment;
+import com.grading.models.Exam;
 import com.grading.models.Instructor;
+import com.grading.models.Mark;
+import com.grading.models.Project;
 import com.grading.models.Student;
+import com.grading.models.StudentSemester;
+import com.grading.models.enums.AssessmentType;
 import com.grading.models.enums.Department;
 import com.grading.models.enums.EnrollmentStatus;
+import com.grading.models.enums.Grade;
 import com.grading.models.enums.Semester;
 import com.grading.models.enums.Title;
-import com.grading.repo.ICsvSerializable;
 
-// Fills the CSV files with sample data on the first run, through the use cases.
-// Runs only when there are no administrators yet, so the data is never duplicated.
+// Fast bulk seeder: generates 3 admins, 50 instructors, 50 courses (150 assessments),
+// and 2000 students (6000 enrollments, 18000 marks) in ~1 second using batch CSV writes.
 public class Seeder {
 
+    public static final String ADMIN_EMAIL = "admin@dava.edu";
     public static final String ADMIN_PASSWORD = "admin123";
+    public static final String INSTRUCTOR_EMAIL = "instructor1@dava.edu";
     public static final String INSTRUCTOR_PASSWORD = "instructor123";
+    public static final String STUDENT_EMAIL = "student1@dava.edu";
     public static final String STUDENT_PASSWORD = "student123";
 
-    // each course: exam 50 + assignment 20 + project 30 = 100
+    private static final int ADMIN_COUNT = 3;
+    private static final int INSTRUCTOR_COUNT = 50;
+    private static final int COURSE_COUNT = 50;
+    private static final int STUDENT_COUNT = 2000;
+
     private static final int EXAM_MAX = 50;
     private static final int ASSIGNMENT_MAX = 20;
     private static final int PROJECT_MAX = 30;
 
-    // how well each student does (fraction of the full mark); student 9 is at risk
-    private static final double[] PERFORMANCE = {0.98, 0.93, 0.88, 0.83, 0.79, 0.74, 0.69, 0.63, 0.45, 0.90};
+    private static final String[] FIRST_NAMES = {
+            "Ahmed", "Mohamed", "Omar", "Youssef", "Belal", "Karim", "Tarek", "Mostafa", "Khaled", "Hassan",
+            "Ali", "Ibrahim", "Mahmoud", "Ziad", "Seif", "Nour", "Sara", "Mariam", "Salma", "Hana",
+            "Nada", "Yara", "Farah", "Laila", "Amina", "Rana", "Dina", "Hager", "Malak", "Jana"
+    };
+
+    private static final String[] LAST_NAMES = {
+            "Hassan", "Ibrahim", "Mahmoud", "Mansour", "El-Sayed", "Farouk", "Nabil", "Fathy", "Samir", "Adel",
+            "Kamel", "Saeed", "Gamal", "Rashad", "Sherif", "Hamed", "Zaki", "Mourad", "Tawfik", "Yassin",
+            "Salem", "Aziz", "Helmy", "Shawky", "Ezzat", "Badr", "Refaat", "Lotfy", "Gad", "Othman"
+    };
+
+    private static final String[] COURSE_PREFIXES = {
+            "CS", "EE", "ME", "CE", "BM", "CH", "AE", "MA", "PH", "AR"
+    };
+
+    private static final String[] COURSE_TOPICS = {
+            "Object-Oriented Programming", "Data Structures", "Algorithms", "Database Systems", "Operating Systems",
+            "Computer Networks", "Software Engineering", "Digital Logic", "Signals & Systems", "Control Engineering",
+            "Thermodynamics", "Fluid Mechanics", "Biomedical Instrumentation", "Medical Imaging", "Machine Learning",
+            "Artificial Intelligence", "Embedded Systems", "Microprocessors", "Linear Algebra", "Differential Equations",
+            "Probability & Statistics", "Circuit Analysis", "Electronics", "Power Systems", "Structural Analysis"
+    };
 
     public static void seed() {
         if (!UseCaseConfig.admins.getAll().isEmpty()) {
             return;
         }
 
-        UseCaseConfig.admins.create(new CreateAdministratorRequest(
-                "System Admin", "admin@grading.com", ADMIN_PASSWORD, "01000000000"));
-
-        List<Instructor> instructors = createInstructors();
-        List<Course> courses = createCourses();
-        List<Student> students = createStudents();
-
-        // one instructor per course
-        for (int i = 0; i < courses.size(); i++) {
-            UseCaseConfig.assignInstructor.assign(instructors.get(i).getId(), courses.get(i).getId());
+        try {
+            Files.createDirectories(Path.of("data"));
+        } catch (Exception ignored) {
         }
 
-        // exam, assignment and project for every course
-        List<List<Assessment>> assessments = new ArrayList<>();
-        for (Course course : courses) {
-            String courseId = course.getId();
-            List<Assessment> forCourse = new ArrayList<>();
-            forCourse.add(UseCaseConfig.exams.create(new CreateAssessmentRequest(courseId, course.getCode() + " Final Exam", EXAM_MAX)));
-            forCourse.add(UseCaseConfig.assignments.create(new CreateAssessmentRequest(courseId, course.getCode() + " Assignment 1", ASSIGNMENT_MAX)));
-            forCourse.add(UseCaseConfig.projects.create(new CreateAssessmentRequest(courseId, course.getCode() + " Project", PROJECT_MAX)));
-            assessments.add(forCourse);
+        Random rand = new Random(42);
+        CsvFileHandler csv = new CsvFileHandler();
+        Department[] departments = Department.values();
+        Title[] titles = Title.values();
+
+        // Hash each demo password once (instead of 2053 separate BCrypt calls)
+        String adminHash = BCrypt.hashpw(ADMIN_PASSWORD, BCrypt.gensalt(10));
+        String instructorHash = BCrypt.hashpw(INSTRUCTOR_PASSWORD, BCrypt.gensalt(10));
+        String studentHash = BCrypt.hashpw(STUDENT_PASSWORD, BCrypt.gensalt(10));
+
+        // 1. Administrators (3)
+        List<String[]> adminRows = new ArrayList<>();
+        for (int i = 1; i <= ADMIN_COUNT; i++) {
+            String email = (i == 1) ? ADMIN_EMAIL : "admin" + i + "@dava.edu";
+            String name = (i == 1) ? "System Admin" : "Admin " + FIRST_NAMES[i % FIRST_NAMES.length];
+            Administrator admin = new Administrator(name, email, adminHash, String.format("010000000%02d", i));
+            adminRows.add(admin.toCsvRow());
         }
+        csv.writeAll("data/administrators.csv", new Administrator().getHeaders(), adminRows);
 
-        // every student: open the current semester, register in all courses and get marks
-        Semester semester = currentSemester(LocalDate.now());
-        for (int s = 0; s < students.size(); s++) {
-            String studentId = students.get(s).getId();
-            UseCaseConfig.semesters.create(new CreateStudentSemesterRequest(studentId, semester));
-
-            for (int c = 0; c < courses.size(); c++) {
-                Enrollment enrollment = UseCaseConfig.enrollments.register(
-                        new CreateEnrollmentRequest(studentId, courses.get(c).getId()));
-
-                // small change per course so the courses do not all look the same
-                double performance = Math.max(0, Math.min(1, PERFORMANCE[s] - 0.03 * c));
-                for (Assessment assessment : assessments.get(c)) {
-                    double grade = Math.round(assessment.getMaxGrade() * performance * 2) / 2.0;
-                    UseCaseConfig.marks.create(new CreateMarkRequest(
-                            enrollment.getId(), idOf(assessment), assessment.getType(), grade));
-                }
-
-                // the first course is finished, so it shows on the transcript and counts in the GPA
-                if (c == 0) {
-                    UseCaseConfig.enrollments.update(enrollment.getId(), new EnrollmentUpdate(EnrollmentStatus.COMPLETED));
-                }
-            }
-        }
-    }
-
-    private static List<Instructor> createInstructors() {
-        String[][] data = {
-                {"Dr. Ahmed Hassan", "instructor1@grading.com", "01100000001"},
-                {"Dr. Mona Khaled", "instructor2@grading.com", "01100000002"},
-                {"Eng. Omar Fathy", "instructor3@grading.com", "01100000003"},
-        };
-        Title[] titles = {Title.PROFESSOR, Title.LECTURER, Title.TEACHING_ASSISTANT};
-
+        // 2. Instructors (50)
         List<Instructor> instructors = new ArrayList<>();
-        for (int i = 0; i < data.length; i++) {
-            String email = data[i][1];
-            UseCaseConfig.instructors.create(new CreateInstructorRequest(
-                    data[i][0], email, INSTRUCTOR_PASSWORD, data[i][2], titles[i], Department.SYSTEMS_BIOMEDICAL));
-            // create() returns nothing, so read the instructor back by email
-            instructors.add(UseCaseConfig.instructors.getAll().stream()
-                    .filter(x -> x.getEmail().equals(email))
-                    .findFirst()
-                    .orElseThrow());
+        List<String[]> instructorRows = new ArrayList<>();
+        for (int i = 1; i <= INSTRUCTOR_COUNT; i++) {
+            String name = "Dr. " + FIRST_NAMES[rand.nextInt(FIRST_NAMES.length)] + " "
+                    + LAST_NAMES[rand.nextInt(LAST_NAMES.length)];
+            String email = "instructor" + i + "@dava.edu";
+            String phone = String.format("011%08d", 10000000 + i);
+            Title title = titles[i % titles.length];
+            Department dept = departments[i % departments.length];
+            Instructor inst = new Instructor(name, email, instructorHash, phone, title, dept);
+            instructors.add(inst);
+            instructorRows.add(inst.toCsvRow());
         }
-        return instructors;
-    }
+        csv.writeAll("data/instructors.csv", new Instructor().getHeaders(), instructorRows);
 
-    private static List<Course> createCourses() {
-        LocalDate deadline = LocalDate.now().plusDays(30);
+        // 3. Courses (50) + Assessments (50 exams, 50 assignments, 50 projects)
         List<Course> courses = new ArrayList<>();
-        courses.add(UseCaseConfig.courses.create(new CreateCourseRequest("Object-Oriented Programming", "SBEG107", 3, deadline)));
-        courses.add(UseCaseConfig.courses.create(new CreateCourseRequest("Data Structures", "SBEG201", 3, deadline)));
-        courses.add(UseCaseConfig.courses.create(new CreateCourseRequest("Biomedical Signals", "SBEG215", 2, deadline)));
-        return courses;
-    }
+        List<String[]> courseRows = new ArrayList<>();
+        List<Exam> exams = new ArrayList<>();
+        List<Assignment> assignments = new ArrayList<>();
+        List<Project> projects = new ArrayList<>();
+        List<String[]> examRows = new ArrayList<>();
+        List<String[]> assignmentRows = new ArrayList<>();
+        List<String[]> projectRows = new ArrayList<>();
 
-    private static List<Student> createStudents() {
-        String[] names = {
-                "Youssef Ali", "Nour Ibrahim", "Karim Mostafa", "Salma Adel", "Hana Tarek",
-                "Mahmoud Samir", "Laila Hossam", "Ziad Ashraf", "Farida Wael", "Adam Sherif",
-        };
+        LocalDate today = LocalDate.now();
+        for (int i = 0; i < COURSE_COUNT; i++) {
+            String prefix = COURSE_PREFIXES[i % COURSE_PREFIXES.length];
+            String code = prefix + (101 + i);
+            String title = COURSE_TOPICS[i % COURSE_TOPICS.length] + (i >= COURSE_TOPICS.length ? " II" : "");
+            int credits = (i % 3 == 0) ? 4 : 3;
+            LocalDate deadline = today.plusDays(15 + (i % 45));
+            Course course = new Course(title, code, credits, deadline);
+            course.setInstructorId(UUID.fromString(instructors.get(i).getId()));
+            courses.add(course);
+            courseRows.add(course.toCsvRow());
 
-        List<Student> students = new ArrayList<>();
-        for (int i = 0; i < names.length; i++) {
-            students.add(UseCaseConfig.students.register(new CreateStudentRequest(
-                    names[i], "student" + (i + 1) + "@grading.com", STUDENT_PASSWORD,
-                    String.format("012000000%02d", i + 1), Department.SYSTEMS_BIOMEDICAL)));
+            UUID cid = UUID.fromString(course.getId());
+            Exam exam = new Exam(cid, code + " Final Exam", EXAM_MAX);
+            Assignment assignment = new Assignment(cid, code + " Assignment 1", ASSIGNMENT_MAX);
+            Project project = new Project(cid, code + " Course Project", PROJECT_MAX);
+
+            exams.add(exam);
+            assignments.add(assignment);
+            projects.add(project);
+            examRows.add(exam.toCsvRow());
+            assignmentRows.add(assignment.toCsvRow());
+            projectRows.add(project.toCsvRow());
         }
-        return students;
+        csv.writeAll("data/courses.csv", new Course().getHeaders(), courseRows);
+        csv.writeAll("data/exams.csv", new Exam().getHeaders(), examRows);
+        csv.writeAll("data/assignments.csv", new Assignment().getHeaders(), assignmentRows);
+        csv.writeAll("data/projects.csv", new Project().getHeaders(), projectRows);
+
+        // 4. Students (2000), Semesters (2000), Enrollments (6000), Marks (18000)
+        List<String[]> studentRows = new ArrayList<>(STUDENT_COUNT);
+        List<String[]> semesterRows = new ArrayList<>(STUDENT_COUNT);
+        List<String[]> enrollmentRows = new ArrayList<>(STUDENT_COUNT * 3);
+        List<String[]> markRows = new ArrayList<>(STUDENT_COUNT * 9);
+
+        int year = today.getYear();
+        Semester currentTerm = currentSemester(today);
+
+        for (int i = 1; i <= STUDENT_COUNT; i++) {
+            String name = FIRST_NAMES[rand.nextInt(FIRST_NAMES.length)] + " "
+                    + LAST_NAMES[rand.nextInt(LAST_NAMES.length)];
+            String email = "student" + i + "@dava.edu";
+            String phone = String.format("012%08d", 10000000 + i);
+            Department dept = departments[rand.nextInt(departments.length)];
+
+            Student student = new Student(name, email, studentHash, phone, dept);
+            UUID studentUuid = UUID.fromString(student.getId());
+
+            StudentSemester sem = new StudentSemester(studentUuid, year, currentTerm);
+            UUID semUuid = UUID.fromString(sem.getId());
+
+            // Base performance around 0.42 to 0.99 (normal-ish spread with ~10% at-risk)
+            double basePerf = Math.max(0.35, Math.min(0.99, 0.78 + rand.nextGaussian() * 0.14));
+
+            // Pick 3 distinct courses for this student (student1 always gets courses 0, 1, 2)
+            int startCourse = (i == 1) ? 0 : rand.nextInt(COURSE_COUNT);
+            double totalPoints = 0;
+            int attemptedHours = 0;
+            int earnedHours = 0;
+
+            for (int k = 0; k < 3; k++) {
+                int cIdx = (startCourse + k * 7) % COURSE_COUNT;
+                Course course = courses.get(cIdx);
+                UUID courseUuid = UUID.fromString(course.getId());
+
+                Enrollment enrollment = new Enrollment(studentUuid, courseUuid, semUuid);
+                UUID enrUuid = UUID.fromString(enrollment.getId());
+
+                double perf = Math.max(0.25, Math.min(1.0, basePerf + (rand.nextDouble() - 0.5) * 0.12));
+                double examScore = Math.round(EXAM_MAX * perf * 2) / 2.0;
+                double assScore = Math.round(ASSIGNMENT_MAX * perf * 2) / 2.0;
+                double projScore = Math.round(PROJECT_MAX * perf * 2) / 2.0;
+
+                Mark mExam = new Mark(enrUuid, UUID.fromString(exams.get(cIdx).getId()), AssessmentType.EXAM, examScore);
+                Mark mAss = new Mark(enrUuid, UUID.fromString(assignments.get(cIdx).getId()), AssessmentType.ASSIGNMENT, assScore);
+                Mark mProj = new Mark(enrUuid, UUID.fromString(projects.get(cIdx).getId()), AssessmentType.PROJECT, projScore);
+
+                ArrayList<Mark> enrMarks = new ArrayList<>(3);
+                enrMarks.add(mExam);
+                enrMarks.add(mAss);
+                enrMarks.add(mProj);
+                enrollment.calculateStudentGrade(enrMarks);
+
+                // First 2 courses are COMPLETED (count in GPA/Transcript), 3rd is ACTIVE (can withdraw)
+                if (k < 2) {
+                    enrollment.setStatus(EnrollmentStatus.COMPLETED);
+                    Grade g = ServiceConfig.gpa.toGrade(enrollment.getStudentGrade());
+                    int hours = course.getCreditHours();
+                    totalPoints += g.getGrade() * hours;
+                    attemptedHours += hours;
+                    if (g != Grade.F) {
+                        earnedHours += hours;
+                    }
+                } else {
+                    enrollment.setStatus(EnrollmentStatus.ACTIVE);
+                }
+
+                markRows.add(mExam.toCsvRow());
+                markRows.add(mAss.toCsvRow());
+                markRows.add(mProj.toCsvRow());
+                enrollmentRows.add(enrollment.toCsvRow());
+            }
+
+            double gpa = attemptedHours == 0 ? 0.0 : Math.round(totalPoints / attemptedHours * 100) / 100.0;
+            sem.setGpa(gpa);
+            sem.setCreditHours(earnedHours);
+            student.setGpa(gpa);
+            student.setCreditHours(earnedHours);
+
+            semesterRows.add(sem.toCsvRow());
+            studentRows.add(student.toCsvRow());
+        }
+
+        csv.writeAll("data/students.csv", new Student().getHeaders(), studentRows);
+        csv.writeAll("data/student_semesters.csv", new StudentSemester().getHeaders(), semesterRows);
+        csv.writeAll("data/enrollments.csv", new Enrollment().getHeaders(), enrollmentRows);
+        csv.writeAll("data/marks.csv", new Mark().getHeaders(), markRows);
     }
 
-    // Assessment has no getId(); Exam, Assignment and Project get it from ICsvSerializable
-    private static String idOf(Assessment assessment) {
-        return ((ICsvSerializable) assessment).getId();
-    }
-
-    // same rule as EnrollmentUseCase: Feb-Jun = SPRING, Jul-Aug = SUMMER, otherwise FALL
     private static Semester currentSemester(LocalDate date) {
         int month = date.getMonthValue();
         if (month >= 2 && month <= 6) {

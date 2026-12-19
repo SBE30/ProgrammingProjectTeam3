@@ -1,6 +1,7 @@
 package com.grading.ui.viewcontroller;
 
 import com.grading.config.ControllerConfig;
+import com.grading.config.Seeder;
 import com.grading.models.enums.Role;
 import com.grading.security.Session;
 import com.grading.ui.SceneNavigator;
@@ -20,6 +21,24 @@ public class LoginViewController {
 
     @FXML
     private Label errorLabel;
+
+    @FXML
+    private void handleFillAdmin() {
+        emailField.setText(Seeder.ADMIN_EMAIL);
+        passwordField.setText(Seeder.ADMIN_PASSWORD);
+    }
+
+    @FXML
+    private void handleFillInstructor() {
+        emailField.setText(Seeder.INSTRUCTOR_EMAIL);
+        passwordField.setText(Seeder.INSTRUCTOR_PASSWORD);
+    }
+
+    @FXML
+    private void handleFillStudent() {
+        emailField.setText(Seeder.STUDENT_EMAIL);
+        passwordField.setText(Seeder.STUDENT_PASSWORD);
+    }
 
     @FXML
     private void handleLogin() {

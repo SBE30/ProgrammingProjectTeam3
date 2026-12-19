@@ -14,11 +14,12 @@ import com.grading.models.Student;
 import com.grading.models.enums.Grade;
 import com.grading.models.enums.Role;
 import com.grading.ui.AlertHelper;
-import com.grading.ui.SceneNavigator;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -26,12 +27,17 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 public class ReportViewController {
 
+    @FXML private Button navStatsBtn, navTopBtn, navRiskBtn;
+    @FXML private VBox statsPane, topPane, riskPane;
+
     @FXML private ComboBox<Course> statsCourseBox, topCourseBox, riskCourseBox;
     @FXML private Label statCountLabel, statAvgLabel, statHighLabel, statLowLabel, statPassLabel;
+    @FXML private BarChart<String, Number> gradeBarChart;
     @FXML private TextArea distributionArea;
 
     @FXML private TextField topNField, riskThresholdField;
@@ -42,6 +48,7 @@ public class ReportViewController {
     @FXML private TableColumn<String[], String> riskCol1, riskCol2, riskCol3;
 
     private final Map<String, String> courseLabels = new HashMap<>();
+    private final Map<String, String> studentNames = new HashMap<>();
 
     @FXML
     public void initialize() {
@@ -68,14 +75,52 @@ public class ReportViewController {
         riskCol2.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()[1]));
         riskCol3.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()[2]));
 
-        loadCourses(isAdmin);
+        loadCoursesAndStudents(isAdmin);
     }
 
-    private void loadCourses(boolean isAdmin) {
+    private void switchPane(VBox activePane, Button activeBtn) {
+        VBox[] panes = {statsPane, topPane, riskPane};
+        Button[] btns = {navStatsBtn, navTopBtn, navRiskBtn};
+        for (VBox p : panes) {
+            boolean show = (p == activePane);
+            p.setVisible(show);
+            p.setManaged(show);
+        }
+        for (Button b : btns) {
+            b.getStyleClass().setAll(b == activeBtn ? "btn-primary" : "btn-secondary");
+        }
+    }
+
+    @FXML private void showStatsPane() { switchPane(statsPane, navStatsBtn); }
+    @FXML private void showTopPane() { switchPane(topPane, navTopBtn); }
+    @FXML private void showRiskPane() { switchPane(riskPane, navRiskBtn); }
+
+    @FXML
+    private void handleRefresh() {
+        boolean isAdmin = (SessionConfig.session.getRole() == Role.ADMINISTRATOR);
+        loadCoursesAndStudents(isAdmin);
+    }
+
+    private void loadCoursesAndStudents(boolean isAdmin) {
         try {
             List<Course> courses = isAdmin ? ControllerConfig.courses.getAll() : ControllerConfig.instructors.getMyCourses();
             courseLabels.clear();
-            for (Course c : courses) courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
+            studentNames.clear();
+
+            for (Course c : courses) {
+                courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
+                if (!isAdmin) {
+                    for (Student s : ControllerConfig.instructors.getStudentsInMyCourse(c.getId())) {
+                        studentNames.put(s.getId(), s.getName());
+                    }
+                }
+            }
+            if (isAdmin) {
+                for (Student s : ControllerConfig.students.getAll()) {
+                    studentNames.put(s.getId(), s.getName());
+                }
+            }
+
             statsCourseBox.setItems(FXCollections.observableArrayList(courses));
             topCourseBox.setItems(FXCollections.observableArrayList(courses));
             riskCourseBox.setItems(FXCollections.observableArrayList(courses));
@@ -83,6 +128,7 @@ public class ReportViewController {
                 statsCourseBox.getSelectionModel().selectFirst();
                 topCourseBox.getSelectionModel().selectFirst();
                 riskCourseBox.getSelectionModel().selectFirst();
+                handleLoadStats();
             }
         } catch (Exception e) {
             AlertHelper.showError(e);
@@ -101,10 +147,17 @@ public class ReportViewController {
             statLowLabel.setText(String.format("%.1f", stats.getLowest()));
             statPassLabel.setText(String.format("%.1f%%", stats.getPassRate()));
 
+            XYChart.Series<String, Number> series = new XYChart.Series<>();
             StringBuilder sb = new StringBuilder();
-            for (Map.Entry<Grade, Integer> entry : stats.getDistribution().entrySet()) {
-                sb.append(String.format("%-4s : %d%n", entry.getKey(), entry.getValue()));
+            int maxCount = Math.max(1, stats.getDistribution().values().stream().mapToInt(Integer::intValue).max().orElse(1));
+            for (Grade g : Grade.values()) {
+                int count = stats.getDistribution().getOrDefault(g, 0);
+                series.getData().add(new XYChart.Data<>(g.name(), count));
+                // Scale text bar to max 14 hashes so large datasets (2000 students) fit cleanly
+                int bars = count == 0 ? 0 : Math.max(1, (int) Math.round((count * 14.0) / maxCount));
+                sb.append(String.format("%-3s | %-14s (%d)%n", g.name(), "#".repeat(bars), count));
             }
+            gradeBarChart.getData().setAll(series);
             distributionArea.setText(sb.toString());
         } catch (Exception e) {
             AlertHelper.showError(e);
@@ -120,8 +173,9 @@ public class ReportViewController {
             List<Enrollment> list = ControllerConfig.reports.getTopStudents(course.getId(), n);
             List<String[]> rows = new ArrayList<>();
             for (Enrollment e : list) {
+                String sid = e.getStudentId().toString();
                 rows.add(new String[]{
-                        e.getStudentId().toString(),
+                        studentNames.getOrDefault(sid, sid),
                         String.format("%.1f", e.getStudentGrade()),
                         "Status: " + e.getStatus()
                 });
@@ -186,31 +240,14 @@ public class ReportViewController {
     private void populateRiskRows(List<Enrollment> list) {
         List<String[]> rows = new ArrayList<>();
         for (Enrollment e : list) {
+            String sid = e.getStudentId().toString();
             String cid = e.getCourseId().toString();
             rows.add(new String[]{
-                    e.getStudentId().toString(),
+                    studentNames.getOrDefault(sid, sid),
                     courseLabels.getOrDefault(cid, cid),
                     String.format("%.1f", e.getStudentGrade())
             });
         }
         riskTable.setItems(FXCollections.observableArrayList(rows));
-    }
-
-    @FXML
-    private void handleBack() {
-        Role role = SessionConfig.session.getRole();
-        if (role == Role.ADMINISTRATOR) {
-            SceneNavigator.showAdminDashboard();
-        } else if (role == Role.INSTRUCTOR) {
-            SceneNavigator.showInstructorDashboard();
-        } else {
-            SceneNavigator.showLogin();
-        }
-    }
-
-    @FXML
-    private void handleLogout() {
-        ControllerConfig.auth.logout();
-        SceneNavigator.showLogin();
     }
 }

@@ -1,23 +1,31 @@
 package com.grading.ui;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class SceneNavigator {
 
     private static Stage primaryStage;
     private static final String CSS_PATH = "/com/grading/css/app.css";
+    private static final String ICON_PATH = "/com/grading/images/dava.png";
 
     public static void init(Stage stage) {
         primaryStage = stage;
-        primaryStage.setTitle("Student Grading System");
-        primaryStage.setMinWidth(960);
-        primaryStage.setMinHeight(640);
+        primaryStage.setTitle("Dava - Student Grading System");
+        primaryStage.setMinWidth(1000);
+        primaryStage.setMinHeight(660);
+
+        InputStream iconStream = SceneNavigator.class.getResourceAsStream(ICON_PATH);
+        if (iconStream != null) {
+            primaryStage.getIcons().add(new Image(iconStream));
+        }
     }
 
     public static Stage getStage() {
@@ -25,23 +33,19 @@ public class SceneNavigator {
     }
 
     public static void showLogin() {
-        loadScene("/com/grading/fxml/login.fxml", "Student Grading System - Login", 900, 620);
+        loadScene("/com/grading/fxml/login.fxml", "Dava - Sign In", 940, 660);
     }
 
     public static void showAdminDashboard() {
-        loadScene("/com/grading/fxml/admin/AdminDashboard.fxml", "Student Grading System - Administrator", 1180, 760);
+        loadScene("/com/grading/fxml/admin/AdminDashboard.fxml", "Dava - Administrator", 1220, 780);
     }
 
     public static void showInstructorDashboard() {
-        loadScene("/com/grading/fxml/instructor/InstructorDashboard.fxml", "Student Grading System - Instructor", 1180, 760);
+        loadScene("/com/grading/fxml/instructor/InstructorDashboard.fxml", "Dava - Instructor", 1220, 780);
     }
 
     public static void showStudentDashboard() {
-        loadScene("/com/grading/fxml/student/StudentDashboard.fxml", "Student Grading System - Student", 1120, 740);
-    }
-
-    public static void showReportView() {
-        loadScene("/com/grading/fxml/report/ReportView.fxml", "Student Grading System - Reports", 1120, 740);
+        loadScene("/com/grading/fxml/student/StudentDashboard.fxml", "Dava - Student", 1160, 760);
     }
 
     private static void loadScene(String fxmlPath, String title, double width, double height) {

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.grading.config.ControllerConfig;
+import com.grading.dto.Assessment.AssessmentUpdate;
 import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.dto.Enrollment.EnrollmentFilter;
 import com.grading.dto.Enrollment.EnrollmentOrderBy;
@@ -25,16 +26,20 @@ import com.grading.ui.SceneNavigator;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 public class InstructorDashboardController {
 
-    @FXML private Label userLabel, selectedCourseLabel;
+    @FXML private Label userNameLabel, userEmailLabel, selectedCourseLabel;
+    @FXML private Button navMarksBtn, navAssessmentsBtn, navReportsBtn;
+    @FXML private VBox marksPane, assessmentsPane, reportsPane;
 
     @FXML private TableView<Course> coursesTable;
     @FXML private TableColumn<Course, String> courseCodeCol, courseTitleCol;
@@ -59,7 +64,8 @@ public class InstructorDashboardController {
     public void initialize() {
         User current = ControllerConfig.auth.getCurrentUser();
         if (current != null) {
-            userLabel.setText(current.getName() + " (" + current.getEmail() + ")");
+            userNameLabel.setText(current.getName());
+            userEmailLabel.setText(current.getEmail());
         }
 
         assTypeBox.setItems(FXCollections.observableArrayList(AssessmentType.values()));
@@ -74,6 +80,23 @@ public class InstructorDashboardController {
         setupListeners();
         refreshCourses();
     }
+
+    private void switchPane(VBox activePane, Button activeBtn) {
+        VBox[] panes = {marksPane, assessmentsPane, reportsPane};
+        Button[] btns = {navMarksBtn, navAssessmentsBtn, navReportsBtn};
+        for (VBox p : panes) {
+            boolean show = (p == activePane);
+            p.setVisible(show);
+            p.setManaged(show);
+        }
+        for (Button b : btns) {
+            b.getStyleClass().setAll(b == activeBtn ? "nav-btn-active" : "nav-btn");
+        }
+    }
+
+    @FXML private void showMarksPane() { switchPane(marksPane, navMarksBtn); }
+    @FXML private void showAssessmentsPane() { switchPane(assessmentsPane, navAssessmentsBtn); }
+    @FXML private void showReportsPane() { switchPane(reportsPane, navReportsBtn); }
 
     private void setupTables() {
         courseCodeCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCode()));
@@ -102,7 +125,7 @@ public class InstructorDashboardController {
     private void setupListeners() {
         coursesTable.getSelectionModel().selectedItemProperty().addListener((obs, o, course) -> {
             if (course != null) {
-                selectedCourseLabel.setText(course.getCode() + " - " + course.getTitle());
+                selectedCourseLabel.setText(course.getCode() + " — " + course.getTitle());
                 loadCourseData(course);
             }
         });
@@ -118,6 +141,14 @@ public class InstructorDashboardController {
         marksTable.getSelectionModel().selectedItemProperty().addListener((obs, o, m) -> {
             if (m != null) {
                 markGradeField.setText(String.valueOf(m.getGrade()));
+            }
+        });
+
+        assessmentsTable.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> {
+            if (a != null) {
+                assTypeBox.setValue(a.getType());
+                assTitleField.setText(a.getTitle());
+                assMaxField.setText(String.valueOf(a.getMaxGrade()));
             }
         });
     }
@@ -257,6 +288,33 @@ public class InstructorDashboardController {
     }
 
     @FXML
+    private void handleUpdateAssessment() {
+        Course course = coursesTable.getSelectionModel().getSelectedItem();
+        Assessment selected = assessmentsTable.getSelectionModel().getSelectedItem();
+        if (course == null || selected == null) {
+            AlertHelper.showError("Selection", "Select an assessment to update.");
+            return;
+        }
+        try {
+            String title = assTitleField.getText().isBlank() ? null : assTitleField.getText().trim();
+            Integer maxGrade = assMaxField.getText().isBlank() ? null : Integer.parseInt(assMaxField.getText().trim());
+            AssessmentUpdate dto = new AssessmentUpdate(title, maxGrade);
+            String id = idOf(selected);
+            switch (selected.getType()) {
+                case EXAM -> ControllerConfig.exams.update(id, dto);
+                case ASSIGNMENT -> ControllerConfig.assignments.update(id, dto);
+                case PROJECT -> ControllerConfig.projects.update(id, dto);
+            }
+            loadCourseData(course);
+            AlertHelper.showInfo("Success", "Assessment updated.");
+        } catch (NumberFormatException e) {
+            AlertHelper.showError("Validation", "Max grade must be an integer.");
+        } catch (Exception e) {
+            AlertHelper.showError(e);
+        }
+    }
+
+    @FXML
     private void handleDeleteAssessment() {
         Course course = coursesTable.getSelectionModel().getSelectedItem();
         Assessment selected = assessmentsTable.getSelectionModel().getSelectedItem();
@@ -276,11 +334,6 @@ public class InstructorDashboardController {
 
     private String idOf(Assessment a) {
         return ((ICsvSerializable) a).getId();
-    }
-
-    @FXML
-    private void handleOpenReports() {
-        SceneNavigator.showReportView();
     }
 
     @FXML

@@ -1,96 +1,100 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.grading.ui.viewcontroller.report.ReportViewController">
+<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.grading.ui.viewcontroller.report.ReportViewController">
 
-    <top>
-        <HBox styleClass="topbar">
-            <Label text="Reports &amp; Analytics" styleClass="topbar-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Back to Dashboard" styleClass="btn-secondary" onAction="#handleBack"/>
-            <Button text="Logout" styleClass="btn-danger" onAction="#handleLogout"/>
-        </HBox>
-    </top>
+    <!-- Sub-navigation pills inside Reports pane -->
+    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+        <Label text="Reports:" styleClass="section-title"/>
+        <Button fx:id="navStatsBtn" text="Course Statistics" styleClass="btn-primary" onAction="#showStatsPane"/>
+        <Button fx:id="navTopBtn" text="Top Students" styleClass="btn-secondary" onAction="#showTopPane"/>
+        <Button fx:id="navRiskBtn" text="At-Risk Students" styleClass="btn-secondary" onAction="#showRiskPane"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Refresh Data" styleClass="btn-tonal" onAction="#handleRefresh"/>
+    </HBox>
 
-    <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE">
-            <!-- COURSE STATISTICS TAB -->
-            <Tab text="Course Statistics">
-                <VBox spacing="12" style="-fx-padding: 16;">
-                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
-                        <Label text="Course:" styleClass="section-title"/>
-                        <ComboBox fx:id="statsCourseBox" promptText="Select Course" prefWidth="280"/>
-                        <Button text="Generate Statistics" styleClass="btn-primary" onAction="#handleLoadStats"/>
-                    </HBox>
+    <StackPane VBox.vgrow="ALWAYS">
+        <!-- COURSE STATISTICS PANE -->
+        <VBox fx:id="statsPane" spacing="12">
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                <Label text="Course:" styleClass="section-title"/>
+                <ComboBox fx:id="statsCourseBox" promptText="Select Course" prefWidth="310"/>
+                <Button text="Generate Statistics" styleClass="btn-primary" onAction="#handleLoadStats"/>
+            </HBox>
 
-                    <HBox spacing="24" styleClass="card" alignment="CENTER_LEFT">
-                        <VBox><Label text="Students" styleClass="stat-label"/><Label fx:id="statCountLabel" text="-" styleClass="stat-value"/></VBox>
-                        <VBox><Label text="Average" styleClass="stat-label"/><Label fx:id="statAvgLabel" text="-" styleClass="stat-value"/></VBox>
-                        <VBox><Label text="Highest" styleClass="stat-label"/><Label fx:id="statHighLabel" text="-" styleClass="stat-value"/></VBox>
-                        <VBox><Label text="Lowest" styleClass="stat-label"/><Label fx:id="statLowLabel" text="-" styleClass="stat-value"/></VBox>
-                        <VBox><Label text="Pass Rate" styleClass="stat-label"/><Label fx:id="statPassLabel" text="-" styleClass="stat-value"/></VBox>
-                    </HBox>
+            <HBox spacing="12">
+                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS"><Label text="Students" styleClass="kpi-label"/><Label fx:id="statCountLabel" text="-" styleClass="kpi-value-blue"/></VBox>
+                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS"><Label text="Average" styleClass="kpi-label"/><Label fx:id="statAvgLabel" text="-" styleClass="kpi-value-blue"/></VBox>
+                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS"><Label text="Highest" styleClass="kpi-label"/><Label fx:id="statHighLabel" text="-" styleClass="kpi-value-green"/></VBox>
+                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS"><Label text="Lowest" styleClass="kpi-label"/><Label fx:id="statLowLabel" text="-" styleClass="kpi-value-red"/></VBox>
+                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS"><Label text="Pass Rate" styleClass="kpi-label"/><Label fx:id="statPassLabel" text="-" styleClass="kpi-value-amber"/></VBox>
+            </HBox>
 
-                    <VBox spacing="6" styleClass="card" VBox.vgrow="ALWAYS">
-                        <Label text="Grade Distribution" styleClass="section-title"/>
-                        <TextArea fx:id="distributionArea" editable="false" VBox.vgrow="ALWAYS" style="-fx-font-family: Consolas, monospace;"/>
-                    </VBox>
+            <HBox spacing="12" VBox.vgrow="ALWAYS">
+                <VBox spacing="6" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Grade Distribution Chart" styleClass="section-title"/>
+                    <BarChart fx:id="gradeBarChart" legendVisible="false" animated="false" VBox.vgrow="ALWAYS">
+                        <xAxis><CategoryAxis label="Letter Grade"/></xAxis>
+                        <yAxis><NumberAxis label="Students" minorTickVisible="false"/></yAxis>
+                    </BarChart>
                 </VBox>
-            </Tab>
 
-            <!-- TOP STUDENTS TAB -->
-            <Tab text="Top Students">
-                <VBox spacing="12" style="-fx-padding: 16;">
-                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
-                        <ComboBox fx:id="topCourseBox" promptText="Course (for per-course)" prefWidth="240"/>
-                        <TextField fx:id="topNField" text="5" promptText="N" prefWidth="70"/>
-                        <Button text="Top in Course" styleClass="btn-primary" onAction="#handleTopInCourse"/>
-                        <Button fx:id="topOverallBtn" text="Top Overall (Admin)" styleClass="btn-success" onAction="#handleTopOverall"/>
-                    </HBox>
-
-                    <TableView fx:id="topTable" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="topCol1" text="Student / ID" prefWidth="280"/>
-                            <TableColumn fx:id="topCol2" text="Score / GPA" prefWidth="150"/>
-                            <TableColumn fx:id="topCol3" text="Details" prefWidth="260"/>
-                        </columns>
-                    </TableView>
+                <VBox spacing="6" styleClass="card" prefWidth="260">
+                    <Label text="Text Histogram" styleClass="section-title"/>
+                    <TextArea fx:id="distributionArea" editable="false" VBox.vgrow="ALWAYS" style="-fx-font-family: Consolas, monospace; -fx-font-size: 12.5px;"/>
                 </VBox>
-            </Tab>
+            </HBox>
+        </VBox>
 
-            <!-- AT-RISK STUDENTS TAB -->
-            <Tab text="At-Risk Students">
-                <VBox spacing="12" style="-fx-padding: 16;">
-                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
-                        <ComboBox fx:id="riskCourseBox" promptText="Course (for per-course)" prefWidth="240"/>
-                        <TextField fx:id="riskThresholdField" text="60" promptText="Threshold" prefWidth="90"/>
-                        <Button text="At-Risk in Course" styleClass="btn-primary" onAction="#handleRiskInCourse"/>
-                        <Button fx:id="riskOverallBtn" text="At-Risk Overall (Admin)" styleClass="btn-danger" onAction="#handleRiskOverall"/>
-                    </HBox>
+        <!-- TOP STUDENTS PANE -->
+        <VBox fx:id="topPane" spacing="12" visible="false" managed="false">
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                <ComboBox fx:id="topCourseBox" promptText="Course (for per-course)" prefWidth="260"/>
+                <TextField fx:id="topNField" text="10" promptText="N" prefWidth="70"/>
+                <Button text="Top in Course" styleClass="btn-primary" onAction="#handleTopInCourse"/>
+                <Button fx:id="topOverallBtn" text="Top Overall (Admin)" styleClass="btn-success" onAction="#handleTopOverall"/>
+            </HBox>
 
-                    <TableView fx:id="riskTable" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="riskCol1" text="Student ID" prefWidth="280"/>
-                            <TableColumn fx:id="riskCol2" text="Course" prefWidth="220"/>
-                            <TableColumn fx:id="riskCol3" text="Grade" prefWidth="120"/>
-                        </columns>
-                    </TableView>
-                </VBox>
-            </Tab>
-        </TabPane>
-    </center>
-</BorderPane>
+            <TableView fx:id="topTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="topCol1" text="Student" prefWidth="280"/>
+                    <TableColumn fx:id="topCol2" text="Score / GPA" prefWidth="150"/>
+                    <TableColumn fx:id="topCol3" text="Details" prefWidth="260"/>
+                </columns>
+            </TableView>
+        </VBox>
+
+        <!-- AT-RISK STUDENTS PANE -->
+        <VBox fx:id="riskPane" spacing="12" visible="false" managed="false">
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                <ComboBox fx:id="riskCourseBox" promptText="Course (for per-course)" prefWidth="260"/>
+                <TextField fx:id="riskThresholdField" text="60" promptText="Threshold" prefWidth="90"/>
+                <Button text="At-Risk in Course" styleClass="btn-primary" onAction="#handleRiskInCourse"/>
+                <Button fx:id="riskOverallBtn" text="At-Risk Overall (Admin)" styleClass="btn-danger" onAction="#handleRiskOverall"/>
+            </HBox>
+
+            <TableView fx:id="riskTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="riskCol1" text="Student" prefWidth="260"/>
+                    <TableColumn fx:id="riskCol2" text="Course" prefWidth="240"/>
+                    <TableColumn fx:id="riskCol3" text="Grade" prefWidth="120"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </StackPane>
+</VBox>

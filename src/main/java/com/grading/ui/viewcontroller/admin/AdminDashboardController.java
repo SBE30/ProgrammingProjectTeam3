@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.grading.config.ControllerConfig;
+import com.grading.dto.Administrator.AdministratorUpdate;
 import com.grading.dto.Administrator.CreateAdministratorRequest;
 import com.grading.dto.Course.CourseUpdate;
 import com.grading.dto.Course.CreateCourseRequest;
@@ -36,6 +37,7 @@ import com.grading.ui.SceneNavigator;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -43,11 +45,17 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 public class AdminDashboardController {
 
-    @FXML private Label userLabel;
+    @FXML private Label userNameLabel, userEmailLabel;
+    @FXML private Label kpiStudentsLabel, kpiAvgGpaLabel, kpiCoursesLabel, kpiAtRiskLabel;
+
+    // Sidebar nav & panes
+    @FXML private Button navStudentsBtn, navInstructorsBtn, navAdminsBtn, navCoursesBtn, navEnrollmentsBtn, navReportsBtn;
+    @FXML private VBox studentsPane, instructorsPane, adminsPane, coursesPane, enrollmentsPane, reportsPane;
 
     // Students
     @FXML private TextField studentSearchField;
@@ -97,7 +105,8 @@ public class AdminDashboardController {
     public void initialize() {
         User current = ControllerConfig.auth.getCurrentUser();
         if (current != null) {
-            userLabel.setText(current.getName() + " (" + current.getEmail() + ")");
+            userNameLabel.setText(current.getName());
+            userEmailLabel.setText(current.getEmail());
         }
 
         setupEnums();
@@ -105,6 +114,27 @@ public class AdminDashboardController {
         setupSelectionListeners();
         refreshAll();
     }
+
+    private void switchPane(VBox activePane, Button activeBtn) {
+        VBox[] panes = {studentsPane, instructorsPane, adminsPane, coursesPane, enrollmentsPane, reportsPane};
+        Button[] btns = {navStudentsBtn, navInstructorsBtn, navAdminsBtn, navCoursesBtn, navEnrollmentsBtn, navReportsBtn};
+        for (VBox p : panes) {
+            boolean show = (p == activePane);
+            p.setVisible(show);
+            p.setManaged(show);
+        }
+        for (Button b : btns) {
+            b.getStyleClass().removeAll("nav-btn", "nav-btn-active");
+            b.getStyleClass().add(b == activeBtn ? "nav-btn-active" : "nav-btn");
+        }
+    }
+
+    @FXML private void showStudentsPane() { switchPane(studentsPane, navStudentsBtn); }
+    @FXML private void showInstructorsPane() { switchPane(instructorsPane, navInstructorsBtn); }
+    @FXML private void showAdminsPane() { switchPane(adminsPane, navAdminsBtn); }
+    @FXML private void showCoursesPane() { switchPane(coursesPane, navCoursesBtn); }
+    @FXML private void showEnrollmentsPane() { switchPane(enrollmentsPane, navEnrollmentsBtn); }
+    @FXML private void showReportsPane() { switchPane(reportsPane, navReportsBtn); }
 
     private void setupEnums() {
         studentFilterDeptBox.setItems(FXCollections.observableArrayList(Department.values()));
@@ -201,6 +231,13 @@ public class AdminDashboardController {
                 instDeptBox.setValue(i.getDepartment());
             }
         });
+        adminsTable.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> {
+            if (a != null) {
+                adminNameField.setText(a.getName());
+                adminEmailField.setText(a.getEmail());
+                adminPhoneField.setText(a.getPhone());
+            }
+        });
         coursesTable.getSelectionModel().selectedItemProperty().addListener((obs, o, c) -> {
             if (c != null) {
                 courseCodeField.setText(c.getCode());
@@ -218,6 +255,23 @@ public class AdminDashboardController {
         refreshCourses();
         refreshSemesters();
         refreshEnrollments();
+        refreshKpis();
+    }
+
+    private void refreshKpis() {
+        try {
+            List<Student> students = ControllerConfig.students.getAll();
+            List<Course> courses = ControllerConfig.courses.getAll();
+            List<Enrollment> atRisk = ControllerConfig.reports.getAtRisk(60.0);
+
+            kpiStudentsLabel.setText(String.valueOf(students.size()));
+            double avgGpa = students.isEmpty() ? 0.0
+                    : students.stream().mapToDouble(Student::getGpa).average().orElse(0.0);
+            kpiAvgGpaLabel.setText(String.format("%.2f", avgGpa));
+            kpiCoursesLabel.setText(String.valueOf(courses.size()));
+            kpiAtRiskLabel.setText(String.valueOf(atRisk.size()));
+        } catch (Exception ignored) {
+        }
     }
 
     // --- Students ---
@@ -230,6 +284,7 @@ public class AdminDashboardController {
             studentsTable.setItems(FXCollections.observableArrayList(list));
             semStudentBox.setItems(FXCollections.observableArrayList(list));
             enrStudentBox.setItems(FXCollections.observableArrayList(list));
+            refreshKpis();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -237,11 +292,24 @@ public class AdminDashboardController {
 
     @FXML
     private void handleSearchStudents() {
+        loadStudentsWithOrder(new StudentOrderBy(false, false));
+    }
+
+    @FXML
+    private void handleSortStudentsByGpa() {
+        loadStudentsWithOrder(new StudentOrderBy(true, false));
+    }
+
+    @FXML
+    private void handleSortStudentsByName() {
+        loadStudentsWithOrder(new StudentOrderBy(false, true));
+    }
+
+    private void loadStudentsWithOrder(StudentOrderBy orderBy) {
         try {
             String q = studentSearchField.getText();
             Department dept = studentFilterDeptBox.getValue();
-            List<Student> list = ControllerConfig.students.getAll(
-                    new StudentFilter(dept, q, null), new StudentOrderBy(true, false));
+            List<Student> list = ControllerConfig.students.getAll(new StudentFilter(dept, q, null), orderBy);
             studentsTable.setItems(FXCollections.observableArrayList(list));
         } catch (Exception e) {
             AlertHelper.showError(e);
@@ -315,6 +383,7 @@ public class AdminDashboardController {
             Transcript t = ControllerConfig.reports.getTranscript(selected.getId());
             StringBuilder sb = new StringBuilder();
             sb.append("Student: ").append(t.getStudentName()).append("\n");
+            sb.append("ID: ").append(t.getStudentId()).append("\n");
             sb.append(String.format("Cumulative GPA: %.2f | Total Credits: %d%n%n", t.getGpa(), t.getTotalCreditHours()));
             if (t.getLines().isEmpty()) {
                 sb.append("No completed courses yet.");
@@ -423,6 +492,23 @@ public class AdminDashboardController {
     }
 
     @FXML
+    private void handleUpdateAdmin() {
+        Administrator selected = adminsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            AlertHelper.showError("Selection", "Select an administrator first.");
+            return;
+        }
+        try {
+            ControllerConfig.admins.update(selected.getId(),
+                    new AdministratorUpdate(adminNameField.getText().trim(), adminPhoneField.getText().trim()));
+            refreshAdmins();
+            AlertHelper.showInfo("Success", "Administrator updated.");
+        } catch (Exception e) {
+            AlertHelper.showError(e);
+        }
+    }
+
+    @FXML
     private void handleDeleteAdmin() {
         Administrator selected = adminsTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
@@ -443,6 +529,7 @@ public class AdminDashboardController {
             for (Course c : list) courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
             coursesTable.setItems(FXCollections.observableArrayList(list));
             enrCourseBox.setItems(FXCollections.observableArrayList(list));
+            refreshKpis();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -564,6 +651,7 @@ public class AdminDashboardController {
     private void refreshEnrollments() {
         try {
             enrollmentsTable.setItems(FXCollections.observableArrayList(ControllerConfig.enrollments.getAll()));
+            refreshKpis();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -614,11 +702,6 @@ public class AdminDashboardController {
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
-    }
-
-    @FXML
-    private void handleOpenReports() {
-        SceneNavigator.showReportView();
     }
 
     @FXML

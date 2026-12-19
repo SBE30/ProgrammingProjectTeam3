@@ -1,5 +1,6 @@
 package com.grading.ui.viewcontroller.student;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,38 +9,49 @@ import com.grading.config.ControllerConfig;
 import com.grading.dto.Student.StudentUpdate;
 import com.grading.dto.transcript.Transcript;
 import com.grading.dto.transcriptLine.TranscriptLine;
+import com.grading.models.Assessment;
 import com.grading.models.Course;
 import com.grading.models.Enrollment;
+import com.grading.models.Mark;
 import com.grading.models.Student;
 import com.grading.models.enums.Department;
+import com.grading.repo.ICsvSerializable;
 import com.grading.ui.AlertHelper;
 import com.grading.ui.SceneNavigator;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 public class StudentDashboardController {
 
-    @FXML private Label userLabel, gpaValueLabel, creditsValueLabel;
+    @FXML private Label userNameLabel, userEmailLabel, gpaValueLabel, creditsValueLabel, coursesCountLabel, studentIdBadge, marksSectionLabel;
+    @FXML private Button navCoursesBtn, navTranscriptBtn, navProfileBtn;
+    @FXML private VBox coursesPane, transcriptPane, profilePane;
 
     @FXML private ComboBox<Course> availableCoursesBox;
     @FXML private TableView<Enrollment> enrollmentsTable;
     @FXML private TableColumn<Enrollment, String> enrCourseCol, enrDateCol, enrStatusCol, enrGradeCol;
 
+    @FXML private TableView<Mark> courseMarksTable;
+    @FXML private TableColumn<Mark, String> cmTypeCol, cmTitleCol, cmGradeCol;
+
     @FXML private TableView<TranscriptLine> transcriptTable;
     @FXML private TableColumn<TranscriptLine, String> trCodeCol, trCreditsCol, trScoreCol, trGradeCol;
 
-    @FXML private TextField profileEmailField, profileNameField, profilePhoneField;
+    @FXML private TextField profileIdField, profileEmailField, profileNameField, profilePhoneField;
     @FXML private ComboBox<Department> profileDeptBox;
 
     private final Map<String, String> courseLabels = new HashMap<>();
+    private final Map<String, String> assessmentLabels = new HashMap<>();
 
     @FXML
     public void initialize() {
@@ -50,8 +62,26 @@ public class StudentDashboardController {
         });
 
         setupTables();
+        setupListeners();
         refreshAll();
     }
+
+    private void switchPane(VBox activePane, Button activeBtn) {
+        VBox[] panes = {coursesPane, transcriptPane, profilePane};
+        Button[] btns = {navCoursesBtn, navTranscriptBtn, navProfileBtn};
+        for (VBox p : panes) {
+            boolean show = (p == activePane);
+            p.setVisible(show);
+            p.setManaged(show);
+        }
+        for (Button b : btns) {
+            b.getStyleClass().setAll(b == activeBtn ? "nav-btn-active" : "nav-btn");
+        }
+    }
+
+    @FXML private void showCoursesPane() { switchPane(coursesPane, navCoursesBtn); }
+    @FXML private void showTranscriptPane() { switchPane(transcriptPane, navTranscriptBtn); }
+    @FXML private void showProfilePane() { switchPane(profilePane, navProfileBtn); }
 
     private void setupTables() {
         enrCourseCol.setCellValueFactory(d -> {
@@ -62,10 +92,51 @@ public class StudentDashboardController {
         enrStatusCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getStatus())));
         enrGradeCol.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.1f", d.getValue().getStudentGrade())));
 
+        cmTypeCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getAssessmentType())));
+        cmTitleCol.setCellValueFactory(d -> {
+            String aid = d.getValue().getAssessmentId().toString();
+            return new SimpleStringProperty(assessmentLabels.getOrDefault(aid, aid));
+        });
+        cmGradeCol.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.1f", d.getValue().getGrade())));
+
         trCodeCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getCourseCode()));
         trCreditsCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getCreditHours())));
         trScoreCol.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.1f", d.getValue().getStudentGrade())));
         trGradeCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getGrade())));
+    }
+
+    private void setupListeners() {
+        enrollmentsTable.getSelectionModel().selectedItemProperty().addListener((obs, o, enr) -> {
+            if (enr != null) {
+                loadCourseMarks(enr);
+            } else {
+                courseMarksTable.getItems().clear();
+            }
+        });
+    }
+
+    private void loadCourseMarks(Enrollment enrollment) {
+        try {
+            String courseId = enrollment.getCourseId().toString();
+            String label = courseLabels.getOrDefault(courseId, courseId);
+            marksSectionLabel.setText("Marks Breakdown — " + label);
+
+            List<Assessment> assessments = new ArrayList<>();
+            assessments.addAll(ControllerConfig.exams.getAll(courseId));
+            assessments.addAll(ControllerConfig.assignments.getAll(courseId));
+            assessments.addAll(ControllerConfig.projects.getAll(courseId));
+
+            assessmentLabels.clear();
+            for (Assessment a : assessments) {
+                String id = ((ICsvSerializable) a).getId();
+                assessmentLabels.put(id, a.getTitle() + " (max " + a.getMaxGrade() + ")");
+            }
+
+            enrollment.loadRelations();
+            courseMarksTable.setItems(FXCollections.observableArrayList(enrollment.getMarks()));
+        } catch (Exception e) {
+            AlertHelper.showError(e);
+        }
     }
 
     @FXML
@@ -78,7 +149,10 @@ public class StudentDashboardController {
     private void loadProfile() {
         Student current = (Student) ControllerConfig.auth.getCurrentUser();
         if (current != null) {
-            userLabel.setText(current.getName() + " (" + current.getEmail() + ")");
+            userNameLabel.setText(current.getName());
+            userEmailLabel.setText(current.getEmail());
+            studentIdBadge.setText(current.getId());
+            profileIdField.setText(current.getId());
             profileEmailField.setText(current.getEmail());
             profileNameField.setText(current.getName());
             profilePhoneField.setText(current.getPhone());
@@ -94,7 +168,9 @@ public class StudentDashboardController {
             availableCoursesBox.setItems(FXCollections.observableArrayList(courses));
 
             List<Enrollment> myEnrollments = ControllerConfig.students.getMyEnrollments();
+            coursesCountLabel.setText(String.valueOf(myEnrollments.size()));
             enrollmentsTable.setItems(FXCollections.observableArrayList(myEnrollments));
+            courseMarksTable.getItems().clear();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -137,7 +213,8 @@ public class StudentDashboardController {
         }
         if (!AlertHelper.confirm("Withdraw", "Withdraw from this course?")) return;
         try {
-            ControllerConfig.students.withdrawFromCourse(selected.getCourseId().toString());
+            // Use EnrollmentController.withdraw(enrollmentId) which enforces ownership & withdrawalDeadline
+            ControllerConfig.enrollments.withdraw(selected.getId());
             refreshAll();
             AlertHelper.showInfo("Withdrawn", "Course withdrawn successfully.");
         } catch (Exception e) {
@@ -150,7 +227,7 @@ public class StudentDashboardController {
         try {
             Student updated = ControllerConfig.students.updateMyProfile(new StudentUpdate(
                     profileNameField.getText().trim(), profilePhoneField.getText().trim(), profileDeptBox.getValue()));
-            userLabel.setText(updated.getName() + " (" + updated.getEmail() + ")");
+            userNameLabel.setText(updated.getName());
             AlertHelper.showInfo("Profile Updated", "Your profile changes have been saved.");
         } catch (Exception e) {
             AlertHelper.showError(e);
