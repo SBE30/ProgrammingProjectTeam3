@@ -94,8 +94,11 @@ public class StudentDashboardController {
 
         cmTypeCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getAssessmentType())));
         cmTitleCol.setCellValueFactory(d -> {
-            String aid = d.getValue().getAssessmentId().toString();
-            return new SimpleStringProperty(assessmentLabels.getOrDefault(aid, aid));
+            Assessment a = d.getValue().getAssessment();
+            if (a != null) {
+                return new SimpleStringProperty(a.getTitle() + " (max " + a.getMaxGrade() + ")");
+            }
+            return new SimpleStringProperty(d.getValue().getAssessmentId().toString());
         });
         cmGradeCol.setCellValueFactory(d -> new SimpleStringProperty(String.format("%.1f", d.getValue().getGrade())));
 
@@ -121,18 +124,10 @@ public class StudentDashboardController {
             String label = courseLabels.getOrDefault(courseId, courseId);
             marksSectionLabel.setText("Marks Breakdown — " + label);
 
-            List<Assessment> assessments = new ArrayList<>();
-            assessments.addAll(ControllerConfig.exams.getAll(courseId));
-            assessments.addAll(ControllerConfig.assignments.getAll(courseId));
-            assessments.addAll(ControllerConfig.projects.getAll(courseId));
-
-            assessmentLabels.clear();
-            for (Assessment a : assessments) {
-                String id = ((ICsvSerializable) a).getId();
-                assessmentLabels.put(id, a.getTitle() + " (max " + a.getMaxGrade() + ")");
-            }
-
             enrollment.loadRelations();
+            for (Mark m : enrollment.getMarks()) {
+                m.loadRelations();
+            }
             courseMarksTable.setItems(FXCollections.observableArrayList(enrollment.getMarks()));
         } catch (Exception e) {
             AlertHelper.showError(e);
