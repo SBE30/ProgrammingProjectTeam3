@@ -437,7 +437,10 @@ public class AdminDashboardController {
     @FXML
     private void handleUpdateInstructor() {
         Instructor selected = instructorsTable.getSelectionModel().getSelectedItem();
-        if (selected == null) return;
+        if (selected == null) {
+            AlertHelper.showError("Selection", "Select an instructor first.");
+            return;
+        }
         try {
             ControllerConfig.instructors.update(selected.getId(), new InstructorUpdate(
                     instNameField.getText().trim(), instPhoneField.getText().trim(),
@@ -512,6 +515,11 @@ public class AdminDashboardController {
     private void handleDeleteAdmin() {
         Administrator selected = adminsTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
+        User current = ControllerConfig.auth.getCurrentUser();
+        if (current != null && selected.getId().equals(current.getId())) {
+            AlertHelper.showError("Not Allowed", "You cannot delete the currently signed-in administrator account.");
+            return;
+        }
         if (!AlertHelper.confirm("Delete Admin", "Delete " + selected.getName() + "?")) return;
         try {
             ControllerConfig.admins.delete(selected.getId());
@@ -554,7 +562,10 @@ public class AdminDashboardController {
     @FXML
     private void handleUpdateCourse() {
         Course selected = coursesTable.getSelectionModel().getSelectedItem();
-        if (selected == null) return;
+        if (selected == null) {
+            AlertHelper.showError("Selection", "Select a course first.");
+            return;
+        }
         try {
             Integer credits = courseCreditsField.getText().isBlank() ? null : Integer.parseInt(courseCreditsField.getText().trim());
             ControllerConfig.courses.update(selected.getId(), new CourseUpdate(
@@ -576,6 +587,7 @@ public class AdminDashboardController {
         try {
             ControllerConfig.courses.delete(selected.getId());
             refreshCourses();
+            refreshEnrollments();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -640,6 +652,7 @@ public class AdminDashboardController {
     private void handleDeleteSemester() {
         StudentSemester selected = semestersTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
+        if (!AlertHelper.confirm("Delete Semester", "Delete this student semester?")) return;
         try {
             ControllerConfig.semesters.delete(selected.getId());
             refreshSemesters();
@@ -696,9 +709,12 @@ public class AdminDashboardController {
     private void handleDeleteEnrollment() {
         Enrollment selected = enrollmentsTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
+        if (!AlertHelper.confirm("Delete Enrollment", "Delete this enrollment?")) return;
         try {
             ControllerConfig.enrollments.delete(selected.getId());
             refreshEnrollments();
+            refreshStudents();
+            refreshSemesters();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }

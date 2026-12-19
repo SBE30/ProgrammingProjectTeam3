@@ -182,7 +182,7 @@ public class Seeder {
             // Base performance around 0.42 to 0.99 (normal-ish spread with ~10% at-risk)
             double basePerf = Math.max(0.35, Math.min(0.99, 0.78 + rand.nextGaussian() * 0.14));
 
-            // Pick 3 distinct courses for this student (student1 always gets courses 0, 1, 2)
+            // Pick 3 distinct courses for this student (student1 always gets courses 0, 7, 14)
             int startCourse = (i == 1) ? 0 : rand.nextInt(COURSE_COUNT);
             double totalPoints = 0;
             int attemptedHours = 0;

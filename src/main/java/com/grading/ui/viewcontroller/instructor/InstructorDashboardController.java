@@ -205,6 +205,17 @@ public class InstructorDashboardController {
         }
     }
 
+    private void reloadAndReselectEnrollment(Course course, String enrollmentId) {
+        loadCourseData(course);
+        if (enrollmentId == null) return;
+        for (Enrollment e : enrollmentsTable.getItems()) {
+            if (enrollmentId.equals(e.getId())) {
+                enrollmentsTable.getSelectionModel().select(e);
+                break;
+            }
+        }
+    }
+
     @FXML
     private void handleAddMark() {
         Enrollment enr = enrollmentsTable.getSelectionModel().getSelectedItem();
@@ -218,7 +229,7 @@ public class InstructorDashboardController {
             ControllerConfig.marks.create(new CreateMarkRequest(enr.getId(), idOf(ass), ass.getType(), grade));
             markGradeField.clear();
             Course c = coursesTable.getSelectionModel().getSelectedItem();
-            loadCourseData(c);
+            reloadAndReselectEnrollment(c, enr.getId());
             AlertHelper.showInfo("Success", "Mark added.");
         } catch (NumberFormatException e) {
             AlertHelper.showError("Validation", "Grade must be a valid number.");
@@ -235,10 +246,11 @@ public class InstructorDashboardController {
             return;
         }
         try {
+            String enrId = selected.getEnrollmentId().toString();
             double grade = Double.parseDouble(markGradeField.getText().trim());
             ControllerConfig.marks.update(selected.getId(), new MarkUpdate(grade));
             Course c = coursesTable.getSelectionModel().getSelectedItem();
-            loadCourseData(c);
+            reloadAndReselectEnrollment(c, enrId);
             AlertHelper.showInfo("Success", "Mark updated.");
         } catch (NumberFormatException e) {
             AlertHelper.showError("Validation", "Grade must be a valid number.");
@@ -252,9 +264,10 @@ public class InstructorDashboardController {
         Mark selected = marksTable.getSelectionModel().getSelectedItem();
         if (selected == null) return;
         try {
+            String enrId = selected.getEnrollmentId().toString();
             ControllerConfig.marks.delete(selected.getId());
             Course c = coursesTable.getSelectionModel().getSelectedItem();
-            loadCourseData(c);
+            reloadAndReselectEnrollment(c, enrId);
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
