@@ -50,10 +50,10 @@ public class InstructorCoursesUseCase implements IInstructorCoursesUseCase {
             throw new NotFoundException("Course", courseId);
         }
 
-        // only ACTIVE enrollments, WITHDRAWN students are excluded
+        // exclude WITHDRAWN students; include both ACTIVE and COMPLETED enrollments
         Predicate<Enrollment> predicate = e ->
                 Objects.equals(String.valueOf(e.getCourseId()), courseId)
-                && e.getStatus() == EnrollmentStatus.ACTIVE;
+                && e.getStatus() != EnrollmentStatus.WITHDRAWN;
 
         List<Enrollment> enrollments =
                 _Enrollment.getAll(predicate, null);
