@@ -7,6 +7,7 @@ import com.grading.security.Session;
 import com.grading.ui.SceneNavigator;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -21,6 +22,26 @@ public class LoginViewController {
 
     @FXML
     private Label errorLabel;
+
+    @FXML
+    private Button themeToggleBtn;
+
+    @FXML
+    public void initialize() {
+        updateThemeButtonText();
+    }
+
+    @FXML
+    private void handleToggleTheme() {
+        SceneNavigator.toggleDarkMode();
+        updateThemeButtonText();
+    }
+
+    private void updateThemeButtonText() {
+        if (themeToggleBtn != null) {
+            themeToggleBtn.setText(SceneNavigator.isDarkMode() ? "Light Mode" : "Dark Mode");
+        }
+    }
 
     @FXML
     private void handleFillAdmin() {

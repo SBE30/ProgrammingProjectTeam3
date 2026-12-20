@@ -38,7 +38,7 @@ import javafx.util.StringConverter;
 public class InstructorDashboardController {
 
     @FXML private Label userNameLabel, userEmailLabel, selectedCourseLabel;
-    @FXML private Button navMarksBtn, navAssessmentsBtn, navReportsBtn;
+    @FXML private Button navMarksBtn, navAssessmentsBtn, navReportsBtn, themeToggleBtn;
     @FXML private VBox marksPane, assessmentsPane, reportsPane;
 
     @FXML private TableView<Course> coursesTable;
@@ -78,6 +78,7 @@ public class InstructorDashboardController {
 
         setupTables();
         setupListeners();
+        updateThemeButtonText();
         refreshCourses();
     }
 
@@ -347,6 +348,18 @@ public class InstructorDashboardController {
 
     private String idOf(Assessment a) {
         return ((ICsvSerializable) a).getId();
+    }
+
+    @FXML
+    private void handleToggleTheme() {
+        SceneNavigator.toggleDarkMode();
+        updateThemeButtonText();
+    }
+
+    private void updateThemeButtonText() {
+        if (themeToggleBtn != null) {
+            themeToggleBtn.setText(SceneNavigator.isDarkMode() ? "Light Mode" : "Dark Mode");
+        }
     }
 
     @FXML

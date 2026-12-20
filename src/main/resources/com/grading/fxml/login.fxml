@@ -7,6 +7,7 @@
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -23,6 +24,8 @@
                 <Label text="Dava" styleClass="login-title"/>
                 <Label text="Student Grading System • Sign in to continue" styleClass="login-subtitle"/>
             </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="themeToggleBtn" text="Dark Mode" styleClass="btn-secondary" style="-fx-padding: 5 12 5 12; -fx-font-size: 11.5px;" onAction="#handleToggleTheme"/>
         </HBox>
 
         <VBox spacing="5">

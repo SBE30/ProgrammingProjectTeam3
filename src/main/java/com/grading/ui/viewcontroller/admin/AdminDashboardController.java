@@ -54,7 +54,7 @@ public class AdminDashboardController {
     @FXML private Label kpiStudentsLabel, kpiAvgGpaLabel, kpiCoursesLabel, kpiAtRiskLabel;
 
     // Sidebar nav & panes
-    @FXML private Button navStudentsBtn, navInstructorsBtn, navAdminsBtn, navCoursesBtn, navEnrollmentsBtn, navReportsBtn;
+    @FXML private Button navStudentsBtn, navInstructorsBtn, navAdminsBtn, navCoursesBtn, navEnrollmentsBtn, navReportsBtn, themeToggleBtn;
     @FXML private VBox studentsPane, instructorsPane, adminsPane, coursesPane, enrollmentsPane, reportsPane;
 
     // Students
@@ -112,6 +112,7 @@ public class AdminDashboardController {
         setupEnums();
         setupTables();
         setupSelectionListeners();
+        updateThemeButtonText();
         refreshAll();
     }
 
@@ -717,6 +718,18 @@ public class AdminDashboardController {
             refreshSemesters();
         } catch (Exception e) {
             AlertHelper.showError(e);
+        }
+    }
+
+    @FXML
+    private void handleToggleTheme() {
+        SceneNavigator.toggleDarkMode();
+        updateThemeButtonText();
+    }
+
+    private void updateThemeButtonText() {
+        if (themeToggleBtn != null) {
+            themeToggleBtn.setText(SceneNavigator.isDarkMode() ? "Light Mode" : "Dark Mode");
         }
     }
 

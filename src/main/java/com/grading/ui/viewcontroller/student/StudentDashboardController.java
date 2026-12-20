@@ -34,7 +34,7 @@ import javafx.util.StringConverter;
 public class StudentDashboardController {
 
     @FXML private Label userNameLabel, userEmailLabel, gpaValueLabel, creditsValueLabel, coursesCountLabel, studentIdBadge, marksSectionLabel;
-    @FXML private Button navCoursesBtn, navTranscriptBtn, navProfileBtn;
+    @FXML private Button navCoursesBtn, navTranscriptBtn, navProfileBtn, themeToggleBtn;
     @FXML private VBox coursesPane, transcriptPane, profilePane;
 
     @FXML private ComboBox<Course> availableCoursesBox;
@@ -63,6 +63,7 @@ public class StudentDashboardController {
 
         setupTables();
         setupListeners();
+        updateThemeButtonText();
         refreshAll();
     }
 
@@ -226,6 +227,18 @@ public class StudentDashboardController {
             AlertHelper.showInfo("Profile Updated", "Your profile changes have been saved.");
         } catch (Exception e) {
             AlertHelper.showError(e);
+        }
+    }
+
+    @FXML
+    private void handleToggleTheme() {
+        SceneNavigator.toggleDarkMode();
+        updateThemeButtonText();
+    }
+
+    private void updateThemeButtonText() {
+        if (themeToggleBtn != null) {
+            themeToggleBtn.setText(SceneNavigator.isDarkMode() ? "Light Mode" : "Dark Mode");
         }
     }
 

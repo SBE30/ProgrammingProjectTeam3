@@ -13,6 +13,7 @@ import javafx.stage.Stage;
 public class SceneNavigator {
 
     private static Stage primaryStage;
+    private static boolean darkMode = false;
     private static final String CSS_PATH = "/com/grading/css/app.css";
     private static final String ICON_PATH = "/com/grading/images/dava.png";
 
@@ -30,6 +31,25 @@ public class SceneNavigator {
 
     public static Stage getStage() {
         return primaryStage;
+    }
+
+    public static boolean isDarkMode() {
+        return darkMode;
+    }
+
+    public static void toggleDarkMode() {
+        darkMode = !darkMode;
+        if (primaryStage != null && primaryStage.getScene() != null) {
+            applyTheme(primaryStage.getScene().getRoot());
+        }
+    }
+
+    private static void applyTheme(Parent root) {
+        if (root == null) return;
+        root.getStyleClass().remove("dark-mode");
+        if (darkMode) {
+            root.getStyleClass().add("dark-mode");
+        }
     }
 
     public static void showLogin() {
@@ -56,6 +76,7 @@ public class SceneNavigator {
             }
             FXMLLoader loader = new FXMLLoader(resource);
             Parent root = loader.load();
+            applyTheme(root);
             Scene scene = new Scene(root, width, height);
 
             URL css = SceneNavigator.class.getResource(CSS_PATH);

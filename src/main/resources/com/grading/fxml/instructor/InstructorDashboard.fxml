@@ -48,6 +48,7 @@
                     <Label fx:id="userNameLabel" text="Instructor" styleClass="user-name"/>
                     <Label fx:id="userEmailLabel" text="" styleClass="user-role"/>
                 </VBox>
+                <Button fx:id="themeToggleBtn" text="Dark Mode" maxWidth="Infinity" styleClass="btn-secondary" onAction="#handleToggleTheme"/>
                 <Button text="Sign Out" maxWidth="Infinity" styleClass="btn-danger" onAction="#handleLogout"/>
             </VBox>
         </VBox>

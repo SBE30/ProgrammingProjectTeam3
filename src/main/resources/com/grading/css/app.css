@@ -312,3 +312,203 @@
     -fx-padding: 4 10 4 10;
     -fx-background-radius: 12;
 }
+
+/* ==================== DARK MODE (Material Design 3 Dark) ==================== */
+.root.dark-mode {
+    -fx-background-color: #0f172a;
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-mode .label {
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-mode .sidebar {
+    -fx-background-color: #111827;
+    -fx-border-color: #1f2937;
+}
+
+.dark-mode .brand-title {
+    -fx-text-fill: #60a5fa;
+}
+
+.dark-mode .brand-subtitle,
+.dark-mode .page-subtitle,
+.dark-mode .user-role,
+.dark-mode .kpi-label,
+.dark-mode .login-subtitle {
+    -fx-text-fill: #94a3b8;
+}
+
+.dark-mode .page-title,
+.dark-mode .section-title,
+.dark-mode .user-name {
+    -fx-text-fill: #f8fafc;
+}
+
+.dark-mode .nav-btn {
+    -fx-text-fill: #cbd5e1;
+}
+
+.dark-mode .nav-btn:hover {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #ffffff;
+}
+
+.dark-mode .nav-btn-active {
+    -fx-background-color: #1e3a8a;
+    -fx-text-fill: #dbeafe;
+}
+
+.dark-mode .content-area {
+    -fx-background-color: #0f172a;
+}
+
+.dark-mode .card,
+.dark-mode .kpi-card,
+.dark-mode .user-card {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .kpi-value-blue { -fx-text-fill: #60a5fa; }
+.dark-mode .kpi-value-green { -fx-text-fill: #4ade80; }
+.dark-mode .kpi-value-amber { -fx-text-fill: #fbbf24; }
+.dark-mode .kpi-value-red { -fx-text-fill: #f87171; }
+
+.dark-mode .login-bg {
+    -fx-background-color: linear-gradient(to bottom right, #0b1120, #0f172a, #172554);
+}
+
+.dark-mode .login-card {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .login-title {
+    -fx-text-fill: #60a5fa;
+}
+
+.dark-mode .hint-box {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .btn-primary {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: #ffffff;
+}
+
+.dark-mode .btn-primary:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.dark-mode .btn-tonal {
+    -fx-background-color: #1e3a8a;
+    -fx-text-fill: #dbeafe;
+}
+
+.dark-mode .btn-tonal:hover {
+    -fx-background-color: #1d4ed8;
+}
+
+.dark-mode .btn-secondary {
+    -fx-background-color: #334155;
+    -fx-text-fill: #f1f5f9;
+}
+
+.dark-mode .btn-secondary:hover {
+    -fx-background-color: #475569;
+}
+
+.dark-mode .btn-danger {
+    -fx-background-color: #450a0a;
+    -fx-text-fill: #fca5a5;
+}
+
+.dark-mode .btn-danger:hover {
+    -fx-background-color: #7f1d1d;
+}
+
+.dark-mode .text-field,
+.dark-mode .password-field,
+.dark-mode .combo-box,
+.dark-mode .date-picker,
+.dark-mode .text-area,
+.dark-mode .text-area .content {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #475569;
+    -fx-text-fill: #f1f5f9;
+    -fx-prompt-text-fill: #64748b;
+}
+
+.dark-mode .combo-box .list-cell,
+.dark-mode .combo-box-popup .list-view,
+.dark-mode .combo-box-popup .list-cell {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #f1f5f9;
+}
+
+.dark-mode .combo-box-popup .list-cell:hover,
+.dark-mode .combo-box-popup .list-cell:selected {
+    -fx-background-color: #1d4ed8;
+    -fx-text-fill: #ffffff;
+}
+
+.dark-mode .table-view {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.dark-mode .table-view .column-header-background,
+.dark-mode .table-view .filler {
+    -fx-background-color: #0f172a;
+}
+
+.dark-mode .table-view .column-header {
+    -fx-border-color: transparent transparent #334155 transparent;
+}
+
+.dark-mode .table-view .column-header .label {
+    -fx-text-fill: #cbd5e1;
+}
+
+.dark-mode .table-row-cell {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-mode .table-row-cell:odd {
+    -fx-background-color: #172033;
+}
+
+.dark-mode .table-cell {
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-mode .table-row-cell:selected {
+    -fx-background-color: #1e3a8a;
+}
+
+.dark-mode .table-row-cell:selected .text {
+    -fx-fill: #ffffff;
+}
+
+.dark-mode .chart-plot-background {
+    -fx-background-color: #0f172a;
+}
+
+.dark-mode .chart-bar {
+    -fx-bar-fill: #60a5fa;
+}
+
+.dark-mode .axis-label,
+.dark-mode .axis {
+    -fx-tick-label-fill: #cbd5e1;
+    -fx-text-fill: #cbd5e1;
+}
+
+.dark-mode .id-badge {
+    -fx-background-color: #1e3a8a;
+    -fx-text-fill: #bfdbfe;
+}
