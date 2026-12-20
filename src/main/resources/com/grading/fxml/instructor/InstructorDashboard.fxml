@@ -64,7 +64,12 @@
             <StackPane VBox.vgrow="ALWAYS">
                 <!-- STUDENTS & MARKS PANE -->
                 <VBox fx:id="marksPane" spacing="12">
-                    <TableView fx:id="enrollmentsTable" prefHeight="230">
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Enrolled Students:" styleClass="section-title"/>
+                        <TextField fx:id="studentSearchField" promptText="Search student by name or status..." prefWidth="280"/>
+                    </HBox>
+
+                    <TableView fx:id="enrollmentsTable" prefHeight="220">
                         <columns>
                             <TableColumn fx:id="enrStudentNameCol" text="Student" prefWidth="230"/>
                             <TableColumn fx:id="enrStatusCol" text="Status" prefWidth="130"/>
