@@ -108,6 +108,7 @@ public class AssignmentUseCase implements IAssignmentUseCase {
         if (_Assignment.getById(id) == null) {
             throw new NotFoundException("Assignment", id);
         }
+        ExamUseCase.cascadeDeleteAssessmentMarks(id);
         _Assignment.delete(id);
     }
 

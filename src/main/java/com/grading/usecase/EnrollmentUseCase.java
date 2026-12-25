@@ -148,6 +148,7 @@ public class EnrollmentUseCase implements IEnrollmentUseCase {
         if (enrollment == null) {
             throw new NotFoundException("Enrollment", id);
         }
+        RepositoryConfig.marks.deleteWhere(m -> id.equals(m.getEnrollmentId().toString()));
         _Enrollment.delete(id);
         _GpaService.recalculate(enrollment.getStudentId().toString());
     }

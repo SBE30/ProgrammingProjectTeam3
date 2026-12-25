@@ -1,18 +1,25 @@
 package com.grading.usecase;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.config.ServiceConfig;
 import com.grading.dto.Assessment.AssessmentFilter;
 import com.grading.dto.Assessment.AssessmentOrderBy;
 import com.grading.dto.Assessment.AssessmentUpdate;
 import com.grading.dto.Assessment.CreateAssessmentRequest;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
+import com.grading.models.Enrollment;
 import com.grading.models.Exam;
+import com.grading.models.Mark;
+import com.grading.models.enums.EnrollmentStatus;
 import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.IExamUseCase;
 
@@ -108,7 +115,40 @@ public class ExamUseCase implements IExamUseCase {
         if (_Exam.getById(id) == null) {
             throw new NotFoundException("Exam", id);
         }
+        cascadeDeleteAssessmentMarks(id);
         _Exam.delete(id);
+    }
+
+    static void cascadeDeleteAssessmentMarks(String assessmentId) {
+        List<Mark> marks = RepositoryConfig.marks.getAll(
+                m -> assessmentId.equals(m.getAssessmentId().toString()), null);
+        if (marks.isEmpty()) {
+            return;
+        }
+        Set<String> enrollmentIds = new HashSet<>();
+        for (Mark m : marks) {
+            enrollmentIds.add(m.getEnrollmentId().toString());
+        }
+        RepositoryConfig.marks.deleteWhere(m -> assessmentId.equals(m.getAssessmentId().toString()));
+
+        Set<String> affectedStudents = new HashSet<>();
+        for (String enrId : enrollmentIds) {
+            Enrollment enr = RepositoryConfig.enrollments.getById(enrId);
+            if (enr != null) {
+                ArrayList<Mark> remaining = new ArrayList<>(RepositoryConfig.marks.getAll(
+                        m -> enrId.equals(m.getEnrollmentId().toString()), null));
+                enr.calculateStudentGrade(remaining);
+                RepositoryConfig.enrollments.update(enr);
+                if (enr.getStatus() == EnrollmentStatus.COMPLETED) {
+                    affectedStudents.add(enr.getStudentId().toString());
+                }
+            }
+        }
+        for (String sid : affectedStudents) {
+            if (RepositoryConfig.students.getById(sid) != null) {
+                ServiceConfig.gpa.recalculate(sid);
+            }
+        }
     }
 
 }

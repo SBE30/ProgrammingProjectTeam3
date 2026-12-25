@@ -124,4 +124,23 @@ public class Repository<T extends ICsvSerializable> implements IRepository<T> {
         }
     }
 
+    @Override
+    public int deleteWhere(Predicate<T> filter) {
+        if (filter == null) {
+            return 0;
+        }
+        List<T> data = getAll();
+        int before = data.size();
+        data.removeIf(filter);
+        int removed = before - data.size();
+        if (removed > 0) {
+            List<String[]> rows = new ArrayList<>(data.size());
+            for (T item : data) {
+                rows.add(item.toCsvRow());
+            }
+            fileHandler.writeAll(filePath, headers, rows);
+        }
+        return removed;
+    }
+
 }
