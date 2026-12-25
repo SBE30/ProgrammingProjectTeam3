@@ -1,9 +1,11 @@
 package com.grading.ui.viewcontroller.admin;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.grading.config.ControllerConfig;
 import com.grading.dto.Administrator.AdministratorUpdate;
@@ -33,25 +35,29 @@ import com.grading.models.enums.Semester;
 import com.grading.models.enums.Title;
 import com.grading.ui.AlertHelper;
 import com.grading.ui.SceneNavigator;
+import com.grading.ui.SearchableComboBox;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 public class AdminDashboardController {
 
     @FXML private Label userNameLabel, userEmailLabel;
-    @FXML private Label kpiStudentsLabel, kpiAvgGpaLabel, kpiCoursesLabel, kpiAtRiskLabel;
+    @FXML private Label kpiStudentsLabel, kpiCoursesLabel, kpiAtRiskLabel;
 
     // Sidebar nav & panes
     @FXML private Button navStudentsBtn, navInstructorsBtn, navAdminsBtn, navCoursesBtn, navEnrollmentsBtn, navReportsBtn, themeToggleBtn;
@@ -67,8 +73,9 @@ public class AdminDashboardController {
     @FXML private ComboBox<Department> stuDeptBox;
 
     // Instructors
+    @FXML private TextField instructorSearchField;
     @FXML private TableView<Instructor> instructorsTable;
-    @FXML private TableColumn<Instructor, String> instNameCol, instEmailCol, instPhoneCol, instTitleCol, instDeptCol;
+    @FXML private TableColumn<Instructor, String> instNameCol, instEmailCol, instPhoneCol, instTitleCol, instDeptCol, instCoursesCol;
     @FXML private TextField instNameField, instEmailField, instPhoneField;
     @FXML private PasswordField instPassField;
     @FXML private ComboBox<Title> instTitleBox;
@@ -81,6 +88,7 @@ public class AdminDashboardController {
     @FXML private PasswordField adminPassField;
 
     // Courses
+    @FXML private TextField courseSearchField;
     @FXML private TableView<Course> coursesTable;
     @FXML private TableColumn<Course, String> courseCodeCol, courseTitleCol, courseCreditsCol, courseDeadlineCol, courseInstructorCol;
     @FXML private TextField courseCodeField, courseTitleField, courseCreditsField;
@@ -88,18 +96,24 @@ public class AdminDashboardController {
     @FXML private ComboBox<Instructor> assignInstructorBox;
 
     // Semesters & Enrollments
-    @FXML private ComboBox<Student> semStudentBox, enrStudentBox;
-    @FXML private ComboBox<Semester> semTermBox;
+    @FXML private Label enrollmentsHeaderLabel;
+    @FXML private TextField semesterSearchField, enrollmentSearchField;
     @FXML private TableView<StudentSemester> semestersTable;
     @FXML private TableColumn<StudentSemester, String> semStudentCol, semYearCol, semTermCol, semGpaCol, semCreditsCol;
-    @FXML private ComboBox<Course> enrCourseBox;
     @FXML private ComboBox<EnrollmentStatus> enrStatusBox;
     @FXML private TableView<Enrollment> enrollmentsTable;
     @FXML private TableColumn<Enrollment, String> enrStudentCol, enrCourseCol, enrDateCol, enrStatusCol, enrGradeCol;
 
     private final Map<String, String> studentNames = new HashMap<>();
     private final Map<String, String> instructorNames = new HashMap<>();
+    private final Map<String, String> instructorCoursesMap = new HashMap<>();
     private final Map<String, String> courseLabels = new HashMap<>();
+
+    private List<Student> allStudents = new ArrayList<>();
+    private List<Instructor> allInstructors = new ArrayList<>();
+    private List<Course> allCourses = new ArrayList<>();
+    private List<StudentSemester> allSemesters = new ArrayList<>();
+    private List<Enrollment> allEnrollments = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -112,6 +126,7 @@ public class AdminDashboardController {
         setupEnums();
         setupTables();
         setupSelectionListeners();
+        setupSearchListeners();
         updateThemeButtonText();
         refreshAll();
     }
@@ -142,25 +157,72 @@ public class AdminDashboardController {
         stuDeptBox.setItems(FXCollections.observableArrayList(Department.values()));
         instDeptBox.setItems(FXCollections.observableArrayList(Department.values()));
         instTitleBox.setItems(FXCollections.observableArrayList(Title.values()));
-        semTermBox.setItems(FXCollections.observableArrayList(Semester.values()));
         enrStatusBox.setItems(FXCollections.observableArrayList(EnrollmentStatus.values()));
+    }
 
-        StringConverter<Student> studentConverter = new StringConverter<>() {
-            @Override public String toString(Student s) { return s == null ? "" : s.getName() + " (" + s.getEmail() + ")"; }
-            @Override public Student fromString(String s) { return null; }
-        };
-        semStudentBox.setConverter(studentConverter);
-        enrStudentBox.setConverter(studentConverter);
+    private void setupSearchListeners() {
+        studentSearchField.textProperty().addListener((o, oldV, newV) -> applyStudentFilter());
+        studentFilterDeptBox.valueProperty().addListener((o, oldV, newV) -> applyStudentFilter());
+        instructorSearchField.textProperty().addListener((o, oldV, newV) -> applyInstructorFilter());
+        courseSearchField.textProperty().addListener((o, oldV, newV) -> applyCourseFilter());
+        semesterSearchField.textProperty().addListener((o, oldV, newV) -> applySemesterFilter());
+        enrollmentSearchField.textProperty().addListener((o, oldV, newV) -> applyEnrollmentFilter());
+    }
 
-        assignInstructorBox.setConverter(new StringConverter<>() {
-            @Override public String toString(Instructor i) { return i == null ? "" : i.getName() + " (" + i.getTitle() + ")"; }
-            @Override public Instructor fromString(String s) { return null; }
-        });
+    private void applyStudentFilter() {
+        Department dept = studentFilterDeptBox.getValue();
+        List<Student> filtered = SearchableComboBox.filterList(allStudents, studentSearchField.getText(),
+                s -> s.getName() + " " + s.getEmail() + " " + s.getPhone() + " " + s.getDepartment());
+        if (dept != null) {
+            filtered.removeIf(s -> s.getDepartment() != dept);
+        }
+        studentsTable.setItems(FXCollections.observableArrayList(filtered));
+    }
 
-        enrCourseBox.setConverter(new StringConverter<>() {
-            @Override public String toString(Course c) { return c == null ? "" : c.getCode() + " - " + c.getTitle(); }
-            @Override public Course fromString(String s) { return null; }
-        });
+    private void applyInstructorFilter() {
+        List<Instructor> filtered = SearchableComboBox.filterList(allInstructors, instructorSearchField.getText(),
+                i -> i.getName() + " " + i.getEmail() + " " + i.getDepartment() + " " + i.getTitle() + " "
+                        + instructorCoursesMap.getOrDefault(i.getId(), ""));
+        instructorsTable.setItems(FXCollections.observableArrayList(filtered));
+    }
+
+    private void applyCourseFilter() {
+        List<Course> filtered = SearchableComboBox.filterList(allCourses, courseSearchField.getText(),
+                c -> c.getCode() + " " + c.getTitle() + " "
+                        + (c.getInstructorId() == null ? "unassigned" : instructorNames.getOrDefault(c.getInstructorId().toString(), "")));
+        coursesTable.setItems(FXCollections.observableArrayList(filtered));
+    }
+
+    private void applySemesterFilter() {
+        List<StudentSemester> filtered = SearchableComboBox.filterList(allSemesters, semesterSearchField.getText(),
+                s -> studentNames.getOrDefault(s.getStudentId().toString(), "") + " " + s.getYear() + " " + s.getSemester());
+        semestersTable.setItems(FXCollections.observableArrayList(filtered));
+    }
+
+    private void applyEnrollmentFilter() {
+        StudentSemester selectedSem = semestersTable.getSelectionModel().getSelectedItem();
+        List<Enrollment> base = allEnrollments;
+        if (selectedSem != null) {
+            String semId = selectedSem.getId();
+            base = allEnrollments.stream()
+                    .filter(e -> semId.equals(e.getStudentSemesterId().toString()))
+                    .toList();
+            String stuName = studentNames.getOrDefault(selectedSem.getStudentId().toString(), "");
+            enrollmentsHeaderLabel.setText("Enrollments — " + stuName + " (" + selectedSem.getSemester() + " " + selectedSem.getYear() + ")");
+        } else {
+            enrollmentsHeaderLabel.setText("Enrollments");
+        }
+        List<Enrollment> filtered = SearchableComboBox.filterList(base, enrollmentSearchField.getText(),
+                e -> studentNames.getOrDefault(e.getStudentId().toString(), "") + " "
+                        + courseLabels.getOrDefault(e.getCourseId().toString(), "") + " " + e.getStatus());
+        enrollmentsTable.setItems(FXCollections.observableArrayList(filtered));
+    }
+
+    @FXML
+    private void handleShowAllEnrollments() {
+        semestersTable.getSelectionModel().clearSelection();
+        enrollmentSearchField.clear();
+        applyEnrollmentFilter();
     }
 
     private void setupTables() {
@@ -176,6 +238,8 @@ public class AdminDashboardController {
         instPhoneCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getPhone()));
         instTitleCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getTitle())));
         instDeptCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf(d.getValue().getDepartment())));
+        instCoursesCol.setCellValueFactory(d -> new SimpleStringProperty(
+                instructorCoursesMap.getOrDefault(d.getValue().getId(), "None")));
 
         adminNameCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getName()));
         adminEmailCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEmail()));
@@ -247,6 +311,7 @@ public class AdminDashboardController {
                 courseDeadlinePicker.setValue(c.getWithdrawalDeadline());
             }
         });
+        semestersTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sem) -> applyEnrollmentFilter());
     }
 
     private void refreshAll() {
@@ -266,9 +331,6 @@ public class AdminDashboardController {
             List<Enrollment> atRisk = ControllerConfig.reports.getAtRisk(60.0);
 
             kpiStudentsLabel.setText(String.valueOf(students.size()));
-            double avgGpa = students.isEmpty() ? 0.0
-                    : students.stream().mapToDouble(Student::getGpa).average().orElse(0.0);
-            kpiAvgGpaLabel.setText(String.format("%.2f", avgGpa));
             kpiCoursesLabel.setText(String.valueOf(courses.size()));
             kpiAtRiskLabel.setText(String.valueOf(atRisk.size()));
         } catch (Exception ignored) {
@@ -279,21 +341,14 @@ public class AdminDashboardController {
     @FXML
     private void refreshStudents() {
         try {
-            List<Student> list = ControllerConfig.students.getAll();
+            allStudents = ControllerConfig.students.getAll();
             studentNames.clear();
-            for (Student s : list) studentNames.put(s.getId(), s.getName());
-            studentsTable.setItems(FXCollections.observableArrayList(list));
-            semStudentBox.setItems(FXCollections.observableArrayList(list));
-            enrStudentBox.setItems(FXCollections.observableArrayList(list));
+            for (Student s : allStudents) studentNames.put(s.getId(), s.getName());
+            applyStudentFilter();
             refreshKpis();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
-    }
-
-    @FXML
-    private void handleSearchStudents() {
-        loadStudentsWithOrder(new StudentOrderBy(false, false));
     }
 
     @FXML
@@ -374,6 +429,64 @@ public class AdminDashboardController {
     }
 
     @FXML
+    private void handleQuickOpenSemester() {
+        Student selected = studentsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            AlertHelper.showError("Selection", "Select a student in the table first.");
+            return;
+        }
+        ChoiceDialog<Semester> dialog = new ChoiceDialog<>(Semester.FALL, Semester.values());
+        dialog.setTitle("Open Semester");
+        dialog.setHeaderText("Open a new semester for " + selected.getName() + " (" + selected.getEmail() + ")");
+        dialog.setContentText("Select Semester:");
+        Optional<Semester> result = dialog.showAndWait();
+        result.ifPresent(term -> {
+            try {
+                ControllerConfig.semesters.create(new CreateStudentSemesterRequest(selected.getId(), term));
+                refreshSemesters();
+                AlertHelper.showInfo("Success", term + " semester opened for " + selected.getName() + ".");
+            } catch (Exception e) {
+                AlertHelper.showError(e);
+            }
+        });
+    }
+
+    @FXML
+    private void handleQuickEnrollStudent() {
+        Student selected = studentsTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            AlertHelper.showError("Selection", "Select a student in the table first.");
+            return;
+        }
+        Dialog<Course> dialog = new Dialog<>();
+        dialog.setTitle("Enroll Student in Course");
+        dialog.setHeaderText("Enroll " + selected.getName() + " (" + selected.getEmail() + ")");
+        ButtonType enrollBtnType = new ButtonType("Enroll", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(enrollBtnType, ButtonType.CANCEL);
+
+        ComboBox<Course> coursePicker = new ComboBox<>();
+        coursePicker.setPrefWidth(320);
+        coursePicker.setPromptText("Type course code or title...");
+        SearchableComboBox.bind(coursePicker, allCourses, c -> c.getCode() + " - " + c.getTitle());
+
+        VBox content = new VBox(8, new Label("Search & select course:"), coursePicker);
+        content.setStyle("-fx-padding: 10;");
+        dialog.getDialogPane().setContent(content);
+        dialog.setResultConverter(btn -> btn == enrollBtnType ? SearchableComboBox.getSelected(coursePicker) : null);
+
+        Optional<Course> result = dialog.showAndWait();
+        result.ifPresent(course -> {
+            try {
+                ControllerConfig.enrollments.register(selected.getId(), course.getId());
+                refreshEnrollments();
+                AlertHelper.showInfo("Success", selected.getName() + " enrolled in " + course.getCode() + ".");
+            } catch (Exception e) {
+                AlertHelper.showError(e);
+            }
+        });
+    }
+
+    @FXML
     private void handleViewSelectedTranscript() {
         Student selected = studentsTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
@@ -404,11 +517,11 @@ public class AdminDashboardController {
     @FXML
     private void refreshInstructors() {
         try {
-            List<Instructor> list = ControllerConfig.instructors.getAll();
+            allInstructors = ControllerConfig.instructors.getAll();
             instructorNames.clear();
-            for (Instructor i : list) instructorNames.put(i.getId(), i.getName());
-            instructorsTable.setItems(FXCollections.observableArrayList(list));
-            assignInstructorBox.setItems(FXCollections.observableArrayList(list));
+            for (Instructor i : allInstructors) instructorNames.put(i.getId(), i.getName());
+            applyInstructorFilter();
+            SearchableComboBox.bind(assignInstructorBox, allInstructors, i -> i.getName() + " (" + i.getTitle() + ")");
             coursesTable.refresh();
         } catch (Exception e) {
             AlertHelper.showError(e);
@@ -533,11 +646,18 @@ public class AdminDashboardController {
     // --- Courses ---
     private void refreshCourses() {
         try {
-            List<Course> list = ControllerConfig.courses.getAll();
+            allCourses = ControllerConfig.courses.getAll();
             courseLabels.clear();
-            for (Course c : list) courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
-            coursesTable.setItems(FXCollections.observableArrayList(list));
-            enrCourseBox.setItems(FXCollections.observableArrayList(list));
+            instructorCoursesMap.clear();
+            for (Course c : allCourses) {
+                courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
+                if (c.getInstructorId() != null) {
+                    String iid = c.getInstructorId().toString();
+                    instructorCoursesMap.merge(iid, c.getCode(), (a, b) -> a + ", " + b);
+                }
+            }
+            applyCourseFilter();
+            instructorsTable.refresh();
             refreshKpis();
         } catch (Exception e) {
             AlertHelper.showError(e);
@@ -597,7 +717,7 @@ public class AdminDashboardController {
     @FXML
     private void handleAssignInstructor() {
         Course course = coursesTable.getSelectionModel().getSelectedItem();
-        Instructor inst = assignInstructorBox.getValue();
+        Instructor inst = SearchableComboBox.getSelected(assignInstructorBox);
         if (course == null || inst == null) {
             AlertHelper.showError("Selection", "Select a course in the table and an instructor.");
             return;
@@ -626,24 +746,8 @@ public class AdminDashboardController {
     // --- Semesters & Enrollments ---
     private void refreshSemesters() {
         try {
-            semestersTable.setItems(FXCollections.observableArrayList(ControllerConfig.semesters.getAll()));
-        } catch (Exception e) {
-            AlertHelper.showError(e);
-        }
-    }
-
-    @FXML
-    private void handleCreateSemester() {
-        Student s = semStudentBox.getValue();
-        Semester term = semTermBox.getValue();
-        if (s == null || term == null) {
-            AlertHelper.showError("Validation", "Select a student and semester.");
-            return;
-        }
-        try {
-            ControllerConfig.semesters.create(new CreateStudentSemesterRequest(s.getId(), term));
-            refreshSemesters();
-            AlertHelper.showInfo("Success", "Semester opened for " + s.getName() + ".");
+            allSemesters = ControllerConfig.semesters.getAll();
+            applySemesterFilter();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -664,25 +768,9 @@ public class AdminDashboardController {
 
     private void refreshEnrollments() {
         try {
-            enrollmentsTable.setItems(FXCollections.observableArrayList(ControllerConfig.enrollments.getAll()));
+            allEnrollments = ControllerConfig.enrollments.getAll();
+            applyEnrollmentFilter();
             refreshKpis();
-        } catch (Exception e) {
-            AlertHelper.showError(e);
-        }
-    }
-
-    @FXML
-    private void handleRegisterEnrollment() {
-        Student s = enrStudentBox.getValue();
-        Course c = enrCourseBox.getValue();
-        if (s == null || c == null) {
-            AlertHelper.showError("Validation", "Select both a student and a course.");
-            return;
-        }
-        try {
-            ControllerConfig.enrollments.register(s.getId(), c.getId());
-            refreshEnrollments();
-            AlertHelper.showInfo("Success", "Student enrolled.");
         } catch (Exception e) {
             AlertHelper.showError(e);
         }

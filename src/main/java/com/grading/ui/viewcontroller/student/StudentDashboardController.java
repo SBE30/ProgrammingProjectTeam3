@@ -18,6 +18,7 @@ import com.grading.models.enums.Department;
 import com.grading.repo.ICsvSerializable;
 import com.grading.ui.AlertHelper;
 import com.grading.ui.SceneNavigator;
+import com.grading.ui.SearchableComboBox;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -56,10 +57,7 @@ public class StudentDashboardController {
     @FXML
     public void initialize() {
         profileDeptBox.setItems(FXCollections.observableArrayList(Department.values()));
-        availableCoursesBox.setConverter(new StringConverter<>() {
-            @Override public String toString(Course c) { return c == null ? "" : c.getCode() + " - " + c.getTitle(); }
-            @Override public Course fromString(String s) { return null; }
-        });
+        availableCoursesBox.setPromptText("Type course code or title...");
 
         setupTables();
         setupListeners();
@@ -161,7 +159,7 @@ public class StudentDashboardController {
             List<Course> courses = ControllerConfig.courses.getAll();
             courseLabels.clear();
             for (Course c : courses) courseLabels.put(c.getId(), c.getCode() + " - " + c.getTitle());
-            availableCoursesBox.setItems(FXCollections.observableArrayList(courses));
+            SearchableComboBox.bind(availableCoursesBox, courses, c -> c.getCode() + " - " + c.getTitle());
 
             List<Enrollment> myEnrollments = ControllerConfig.students.getMyEnrollments();
             coursesCountLabel.setText(String.valueOf(myEnrollments.size()));
@@ -186,7 +184,7 @@ public class StudentDashboardController {
 
     @FXML
     private void handleRegisterCourse() {
-        Course course = availableCoursesBox.getValue();
+        Course course = SearchableComboBox.getSelected(availableCoursesBox);
         if (course == null) {
             AlertHelper.showError("Selection", "Select a course first.");
             return;

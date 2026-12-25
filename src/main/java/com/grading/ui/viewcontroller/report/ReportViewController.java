@@ -14,6 +14,7 @@ import com.grading.models.Student;
 import com.grading.models.enums.Grade;
 import com.grading.models.enums.Role;
 import com.grading.ui.AlertHelper;
+import com.grading.ui.SearchableComboBox;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -59,13 +60,9 @@ public class ReportViewController {
         riskOverallBtn.setVisible(isAdmin);
         riskOverallBtn.setManaged(isAdmin);
 
-        StringConverter<Course> courseConverter = new StringConverter<>() {
-            @Override public String toString(Course c) { return c == null ? "" : c.getCode() + " - " + c.getTitle(); }
-            @Override public Course fromString(String s) { return null; }
-        };
-        statsCourseBox.setConverter(courseConverter);
-        topCourseBox.setConverter(courseConverter);
-        riskCourseBox.setConverter(courseConverter);
+        statsCourseBox.setPromptText("Type course code or title...");
+        topCourseBox.setPromptText("Type course code or title...");
+        riskCourseBox.setPromptText("Type course code or title...");
 
         topCol1.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()[0]));
         topCol2.setCellValueFactory(d -> new SimpleStringProperty(d.getValue()[1]));
@@ -121,13 +118,13 @@ public class ReportViewController {
                 }
             }
 
-            statsCourseBox.setItems(FXCollections.observableArrayList(courses));
-            topCourseBox.setItems(FXCollections.observableArrayList(courses));
-            riskCourseBox.setItems(FXCollections.observableArrayList(courses));
+            SearchableComboBox.bind(statsCourseBox, courses, c -> c.getCode() + " - " + c.getTitle());
+            SearchableComboBox.bind(topCourseBox, courses, c -> c.getCode() + " - " + c.getTitle());
+            SearchableComboBox.bind(riskCourseBox, courses, c -> c.getCode() + " - " + c.getTitle());
             if (!courses.isEmpty()) {
-                statsCourseBox.getSelectionModel().selectFirst();
-                topCourseBox.getSelectionModel().selectFirst();
-                riskCourseBox.getSelectionModel().selectFirst();
+                statsCourseBox.setValue(courses.get(0));
+                topCourseBox.setValue(courses.get(0));
+                riskCourseBox.setValue(courses.get(0));
                 handleLoadStats();
             }
         } catch (Exception e) {
@@ -137,7 +134,7 @@ public class ReportViewController {
 
     @FXML
     private void handleLoadStats() {
-        Course course = statsCourseBox.getValue();
+        Course course = SearchableComboBox.getSelected(statsCourseBox);
         if (course == null) return;
         try {
             CourseStatistics stats = ControllerConfig.reports.getCourseStatistics(course.getId());
@@ -166,7 +163,7 @@ public class ReportViewController {
 
     @FXML
     private void handleTopInCourse() {
-        Course course = topCourseBox.getValue();
+        Course course = SearchableComboBox.getSelected(topCourseBox);
         if (course == null) return;
         try {
             int n = Integer.parseInt(topNField.getText().trim());
@@ -211,7 +208,7 @@ public class ReportViewController {
 
     @FXML
     private void handleRiskInCourse() {
-        Course course = riskCourseBox.getValue();
+        Course course = SearchableComboBox.getSelected(riskCourseBox);
         if (course == null) return;
         try {
             double threshold = Double.parseDouble(riskThresholdField.getText().trim());

@@ -22,6 +22,7 @@ import com.grading.models.enums.AssessmentType;
 import com.grading.repo.ICsvSerializable;
 import com.grading.ui.AlertHelper;
 import com.grading.ui.SceneNavigator;
+import com.grading.ui.SearchableComboBox;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -46,6 +47,7 @@ public class InstructorDashboardController {
 
     @FXML private TableView<Enrollment> enrollmentsTable;
     @FXML private TableColumn<Enrollment, String> enrStudentNameCol, enrStatusCol, enrTotalGradeCol, enrDateCol;
+    @FXML private TextField studentSearchField;
 
     @FXML private TableView<Mark> marksTable;
     @FXML private TableColumn<Mark, String> markTypeCol, markAssessmentCol, markGradeCol;
@@ -59,6 +61,7 @@ public class InstructorDashboardController {
 
     private final Map<String, String> studentNames = new HashMap<>();
     private final Map<String, String> assessmentTitles = new HashMap<>();
+    private List<Enrollment> courseEnrollments = new ArrayList<>();
 
     @FXML
     public void initialize() {
@@ -78,6 +81,7 @@ public class InstructorDashboardController {
 
         setupTables();
         setupListeners();
+        studentSearchField.textProperty().addListener((o, oldV, newV) -> applyStudentFilter());
         updateThemeButtonText();
         refreshCourses();
     }
@@ -187,14 +191,20 @@ public class InstructorDashboardController {
             assessmentsTable.setItems(FXCollections.observableArrayList(all));
             markAssessmentBox.setItems(FXCollections.observableArrayList(all));
 
-            List<Enrollment> enrollments = ControllerConfig.enrollments.getAll(
+            courseEnrollments = ControllerConfig.enrollments.getAll(
                     new EnrollmentFilter(null, courseId, null, null),
                     new EnrollmentOrderBy(false, true));
-            enrollmentsTable.setItems(FXCollections.observableArrayList(enrollments));
+            applyStudentFilter();
             marksTable.getItems().clear();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
+    }
+
+    private void applyStudentFilter() {
+        List<Enrollment> filtered = SearchableComboBox.filterList(courseEnrollments, studentSearchField.getText(),
+                e -> studentNames.getOrDefault(e.getStudentId().toString(), "") + " " + e.getStatus());
+        enrollmentsTable.setItems(FXCollections.observableArrayList(filtered));
     }
 
     private void loadMarks(Enrollment enrollment) {

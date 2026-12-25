@@ -55,15 +55,11 @@
     <!-- MAIN CONTENT -->
     <center>
         <VBox spacing="16" styleClass="content-area">
-            <!-- HEADER + 4 KPI CARDS -->
+            <!-- HEADER + 3 KPI CARDS -->
             <HBox spacing="14">
                 <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS">
                     <Label text="Total Students" styleClass="kpi-label"/>
                     <Label fx:id="kpiStudentsLabel" text="0" styleClass="kpi-value-blue"/>
-                </VBox>
-                <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS">
-                    <Label text="Average GPA" styleClass="kpi-label"/>
-                    <Label fx:id="kpiAvgGpaLabel" text="0.00" styleClass="kpi-value-green"/>
                 </VBox>
                 <VBox spacing="2" styleClass="kpi-card" HBox.hgrow="ALWAYS">
                     <Label text="Active Courses" styleClass="kpi-label"/>
@@ -79,13 +75,14 @@
                 <!-- STUDENTS PANE -->
                 <VBox fx:id="studentsPane" spacing="12">
                     <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
-                        <TextField fx:id="studentSearchField" promptText="Search student name..." prefWidth="190"/>
-                        <ComboBox fx:id="studentFilterDeptBox" promptText="All Departments" prefWidth="175"/>
-                        <Button text="Search" styleClass="btn-primary" onAction="#handleSearchStudents"/>
+                        <TextField fx:id="studentSearchField" promptText="Search student by name, email, phone..." prefWidth="230"/>
+                        <ComboBox fx:id="studentFilterDeptBox" promptText="All Departments" prefWidth="155"/>
                         <Button text="Sort GPA" styleClass="btn-tonal" onAction="#handleSortStudentsByGpa"/>
                         <Button text="Sort Name" styleClass="btn-tonal" onAction="#handleSortStudentsByName"/>
                         <Button text="Reset" styleClass="btn-secondary" onAction="#handleResetStudents"/>
                         <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Semester" styleClass="btn-tonal" onAction="#handleQuickOpenSemester"/>
+                        <Button text="+ Enroll" styleClass="btn-primary" onAction="#handleQuickEnrollStudent"/>
                         <Button text="Transcript" styleClass="btn-success" onAction="#handleViewSelectedTranscript"/>
                         <Button text="Delete" styleClass="btn-danger" onAction="#handleDeleteStudent"/>
                     </HBox>
@@ -115,7 +112,8 @@
                 <!-- INSTRUCTORS PANE -->
                 <VBox fx:id="instructorsPane" spacing="12" visible="false" managed="false">
                     <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
-                        <Label text="Instructors Directory" styleClass="section-title"/>
+                        <Label text="Instructors" styleClass="section-title"/>
+                        <TextField fx:id="instructorSearchField" promptText="Search instructor by name, email, dept..." prefWidth="260"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="Refresh" styleClass="btn-secondary" onAction="#refreshInstructors"/>
                         <Button text="Delete Selected" styleClass="btn-danger" onAction="#handleDeleteInstructor"/>
@@ -123,11 +121,12 @@
 
                     <TableView fx:id="instructorsTable" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="instNameCol" text="Name" prefWidth="190"/>
-                            <TableColumn fx:id="instEmailCol" text="Email" prefWidth="210"/>
-                            <TableColumn fx:id="instPhoneCol" text="Phone" prefWidth="125"/>
-                            <TableColumn fx:id="instTitleCol" text="Title" prefWidth="150"/>
-                            <TableColumn fx:id="instDeptCol" text="Department" prefWidth="210"/>
+                            <TableColumn fx:id="instNameCol" text="Name" prefWidth="170"/>
+                            <TableColumn fx:id="instEmailCol" text="Email" prefWidth="185"/>
+                            <TableColumn fx:id="instPhoneCol" text="Phone" prefWidth="115"/>
+                            <TableColumn fx:id="instTitleCol" text="Title" prefWidth="130"/>
+                            <TableColumn fx:id="instDeptCol" text="Department" prefWidth="170"/>
+                            <TableColumn fx:id="instCoursesCol" text="Courses" prefWidth="180"/>
                         </columns>
                     </TableView>
 
@@ -172,10 +171,10 @@
 
                 <!-- COURSES PANE -->
                 <VBox fx:id="coursesPane" spacing="12" visible="false" managed="false">
-                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
-                        <Label text="Courses &amp; Assignment" styleClass="section-title"/>
+                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
+                        <TextField fx:id="courseSearchField" promptText="Search course by code, title, instructor..." prefWidth="240"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <ComboBox fx:id="assignInstructorBox" promptText="Select Instructor" prefWidth="210"/>
+                        <ComboBox fx:id="assignInstructorBox" promptText="Type to search instructor..." prefWidth="230"/>
                         <Button text="Assign" styleClass="btn-success" onAction="#handleAssignInstructor"/>
                         <Button text="Unassign" styleClass="btn-secondary" onAction="#handleUnassignInstructor"/>
                         <Button text="Delete" styleClass="btn-danger" onAction="#handleDeleteCourse"/>
@@ -203,18 +202,16 @@
 
                 <!-- SEMESTERS & ENROLLMENTS PANE -->
                 <VBox fx:id="enrollmentsPane" spacing="12" visible="false" managed="false">
-                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
-                        <Label text="Semester:" styleClass="section-title"/>
-                        <ComboBox fx:id="semStudentBox" promptText="Select Student" prefWidth="210"/>
-                        <ComboBox fx:id="semTermBox" promptText="Term" prefWidth="120"/>
-                        <Button text="Open Semester" styleClass="btn-primary" onAction="#handleCreateSemester"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label text="Semesters" styleClass="section-title"/>
+                        <TextField fx:id="semesterSearchField" promptText="Search semesters by student, year, term..." prefWidth="300"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Button text="Delete Semester" styleClass="btn-danger" onAction="#handleDeleteSemester"/>
+                        <Button text="Delete Selected Semester" styleClass="btn-danger" onAction="#handleDeleteSemester"/>
                     </HBox>
 
-                    <TableView fx:id="semestersTable" prefHeight="180">
+                    <TableView fx:id="semestersTable" prefHeight="190">
                         <columns>
-                            <TableColumn fx:id="semStudentCol" text="Student" prefWidth="230"/>
+                            <TableColumn fx:id="semStudentCol" text="Student" prefWidth="240"/>
                             <TableColumn fx:id="semYearCol" text="Year" prefWidth="90"/>
                             <TableColumn fx:id="semTermCol" text="Semester" prefWidth="120"/>
                             <TableColumn fx:id="semGpaCol" text="GPA" prefWidth="90"/>
@@ -222,12 +219,12 @@
                         </columns>
                     </TableView>
 
-                    <HBox spacing="8" alignment="CENTER_LEFT" styleClass="card">
-                        <Label text="Enrollment:" styleClass="section-title"/>
-                        <ComboBox fx:id="enrStudentBox" promptText="Student" prefWidth="175"/>
-                        <ComboBox fx:id="enrCourseBox" promptText="Course" prefWidth="175"/>
-                        <Button text="Register" styleClass="btn-primary" onAction="#handleRegisterEnrollment"/>
-                        <ComboBox fx:id="enrStatusBox" promptText="Status" prefWidth="120"/>
+                    <HBox spacing="10" alignment="CENTER_LEFT" styleClass="card">
+                        <Label fx:id="enrollmentsHeaderLabel" text="Enrollments" styleClass="section-title"/>
+                        <TextField fx:id="enrollmentSearchField" promptText="Search enrollments by student, course, status..." prefWidth="260"/>
+                        <Button text="Show All" styleClass="btn-secondary" onAction="#handleShowAllEnrollments"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="enrStatusBox" promptText="New Status" prefWidth="135"/>
                         <Button text="Set Status" styleClass="btn-tonal" onAction="#handleUpdateEnrollmentStatus"/>
                         <Button text="Delete" styleClass="btn-danger" onAction="#handleDeleteEnrollment"/>
                     </HBox>
