@@ -1,7 +1,9 @@
 package com.grading.usecase;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.mindrot.jbcrypt.BCrypt;
@@ -12,6 +14,7 @@ import com.grading.dto.Student.StudentFilter;
 import com.grading.dto.Student.StudentOrderBy;
 import com.grading.dto.Student.StudentUpdate;
 import com.grading.exceptions.NotFoundException;
+import com.grading.models.Enrollment;
 import com.grading.models.Student;
 import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.IStudentUseCase;
@@ -109,6 +112,20 @@ public class StudentUseCase implements IStudentUseCase {
         if (student == null) {
             throw new NotFoundException("Student", id);
         }
+
+        // Cascade delete: marks -> enrollments -> semesters -> student
+        List<Enrollment> studentEnrollments = RepositoryConfig.enrollments.getAll(
+                e -> id.equals(e.getStudentId().toString()), null);
+        Set<String> enrollmentIds = new HashSet<>();
+        for (Enrollment e : studentEnrollments) {
+            enrollmentIds.add(e.getId());
+        }
+        if (!enrollmentIds.isEmpty()) {
+            RepositoryConfig.marks.deleteWhere(m -> enrollmentIds.contains(m.getEnrollmentId().toString()));
+            RepositoryConfig.enrollments.deleteWhere(e -> id.equals(e.getStudentId().toString()));
+        }
+        RepositoryConfig.semesters.deleteWhere(s -> id.equals(s.getStudentId().toString()));
+
         _Student.delete(id);
     }
 

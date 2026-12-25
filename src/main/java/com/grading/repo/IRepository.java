@@ -22,4 +22,6 @@ public interface IRepository<T extends ICsvSerializable> {
     public void update(T item);
 
     public void delete(String id);
+
+    public int deleteWhere(Predicate<T> filter);
 }

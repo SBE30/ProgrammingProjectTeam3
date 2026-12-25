@@ -12,6 +12,7 @@ import com.grading.dto.Instructor.InstructorFilter;
 import com.grading.dto.Instructor.InstructorOrderBy;
 import com.grading.dto.Instructor.InstructorUpdate;
 import com.grading.exceptions.NotFoundException;
+import com.grading.models.Course;
 import com.grading.models.Instructor;
 import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.IInstructorUseCase;
@@ -109,6 +110,15 @@ public class InstructorUseCase implements IInstructorUseCase {
         if (instructor == null) {
             throw new NotFoundException("Instructor", id);
         }
+
+        // Unassign instructor from any courses they teach before deleting
+        List<Course> taughtCourses = RepositoryConfig.courses.getAll(
+                c -> c.getInstructorId() != null && id.equals(c.getInstructorId().toString()), null);
+        for (Course c : taughtCourses) {
+            c.setInstructorId(null);
+            RepositoryConfig.courses.update(c);
+        }
+
         _Instructor.delete(id);
     }
 

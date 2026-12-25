@@ -108,6 +108,7 @@ public class ProjectUseCase implements IProjectUseCase {
         if (_Project.getById(id) == null) {
             throw new NotFoundException("Project", id);
         }
+        ExamUseCase.cascadeDeleteAssessmentMarks(id);
         _Project.delete(id);
     }
 

@@ -2,15 +2,19 @@ package com.grading.usecase;
 
 import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.config.ServiceConfig;
 import com.grading.dto.StudentSemester.CreateStudentSemesterRequest;
 import com.grading.dto.StudentSemester.StudentSemesterFilter;
 import com.grading.dto.StudentSemester.StudentSemesterOrderBy;
 import com.grading.exceptions.NotFoundException;
+import com.grading.models.Enrollment;
 import com.grading.models.Student;
 import com.grading.models.StudentSemester;
 import com.grading.repo.IRepository;
@@ -99,7 +103,25 @@ public class StudentSemesterUseCase implements IStudentSemesterUseCase {
         if (studentSemester == null) {
             throw new NotFoundException("StudentSemester", id);
         }
+        String studentId = studentSemester.getStudentId().toString();
+
+        // Cascade delete enrollments & marks belonging to this semester
+        List<Enrollment> semEnrollments = RepositoryConfig.enrollments.getAll(
+                e -> id.equals(e.getStudentSemesterId().toString()), null);
+        Set<String> enrollmentIds = new HashSet<>();
+        for (Enrollment e : semEnrollments) {
+            enrollmentIds.add(e.getId());
+        }
+        if (!enrollmentIds.isEmpty()) {
+            RepositoryConfig.marks.deleteWhere(m -> enrollmentIds.contains(m.getEnrollmentId().toString()));
+            RepositoryConfig.enrollments.deleteWhere(e -> id.equals(e.getStudentSemesterId().toString()));
+        }
+
         _StudentSemester.delete(id);
+
+        if (_Student.getById(studentId) != null) {
+            ServiceConfig.gpa.recalculate(studentId);
+        }
     }
 
 }

@@ -1,16 +1,21 @@
 package com.grading.usecase;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import com.grading.config.RepositoryConfig;
+import com.grading.config.ServiceConfig;
 import com.grading.dto.Course.CourseFilter;
 import com.grading.dto.Course.CourseOrderBy;
 import com.grading.dto.Course.CourseUpdate;
 import com.grading.dto.Course.CreateCourseRequest;
 import com.grading.exceptions.NotFoundException;
 import com.grading.models.Course;
+import com.grading.models.Enrollment;
+import com.grading.models.enums.EnrollmentStatus;
 import com.grading.repo.IRepository;
 import com.grading.usecase.interfaces.ICourseUseCase;
 
@@ -118,7 +123,34 @@ public class CourseUseCase implements ICourseUseCase {
         if (course == null) {
             throw new NotFoundException("Course", id);
         }
+
+        // Cascade delete: marks -> enrollments -> assessments -> course, then recalculate affected GPAs
+        List<Enrollment> courseEnrollments = RepositoryConfig.enrollments.getAll(
+                e -> id.equals(e.getCourseId().toString()), null);
+        Set<String> enrollmentIds = new HashSet<>();
+        Set<String> affectedStudents = new HashSet<>();
+        for (Enrollment e : courseEnrollments) {
+            enrollmentIds.add(e.getId());
+            if (e.getStatus() == EnrollmentStatus.COMPLETED) {
+                affectedStudents.add(e.getStudentId().toString());
+            }
+        }
+
+        if (!enrollmentIds.isEmpty()) {
+            RepositoryConfig.marks.deleteWhere(m -> enrollmentIds.contains(m.getEnrollmentId().toString()));
+            RepositoryConfig.enrollments.deleteWhere(e -> id.equals(e.getCourseId().toString()));
+        }
+        RepositoryConfig.exams.deleteWhere(x -> id.equals(x.getCourseId().toString()));
+        RepositoryConfig.assignments.deleteWhere(x -> id.equals(x.getCourseId().toString()));
+        RepositoryConfig.projects.deleteWhere(x -> id.equals(x.getCourseId().toString()));
+
         _Course.delete(id);
+
+        for (String studentId : affectedStudents) {
+            if (RepositoryConfig.students.getById(studentId) != null) {
+                ServiceConfig.gpa.recalculate(studentId);
+            }
+        }
     }
 
 }

@@ -707,8 +707,7 @@ public class AdminDashboardController {
         if (!AlertHelper.confirm("Delete Course", "Delete " + selected.getCode() + "?")) return;
         try {
             ControllerConfig.courses.delete(selected.getId());
-            refreshCourses();
-            refreshEnrollments();
+            refreshAll();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
@@ -761,6 +760,8 @@ public class AdminDashboardController {
         try {
             ControllerConfig.semesters.delete(selected.getId());
             refreshSemesters();
+            refreshEnrollments();
+            refreshStudents();
         } catch (Exception e) {
             AlertHelper.showError(e);
         }
