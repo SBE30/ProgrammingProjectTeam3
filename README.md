@@ -45,7 +45,7 @@ Dava is a Java desktop application that lets a department manage its students, i
 
 ## 3. Running the application
 
-**Windows executable:** [download Dava](https://drive.google.com/file/d/1aLtuPE43QdOZyNT3qRBAaeSwm3UlJnrB/view?usp=sharing) and run `Dava.exe`. Java does not need to be installed. Keep the `app`, `runtime` and `data` folders beside it.
+**Windows executable:** [download Dava](https://github.com/SBE30/ProgrammingProjectTeam3/releases/tag/Dava-v1.0.1) and run `Dava.exe`. Java does not need to be installed. Keep the `app`, `runtime` and `data` folders beside it.
 
 **From source:** with JDK 21 or later and Maven installed, run this from the project folder (the one with `pom.xml`):
 
